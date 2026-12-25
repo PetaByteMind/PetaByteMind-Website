@@ -2,7 +2,21 @@
   <img src="./public/assets/hud-banner.svg" alt="PetaByteMind Cinematic IDE HUD Banner" width="100%" />
 </div>
 
-# PetaByteMind // The Cinematic IDE & Systems Portfolio
+# PetaByteMind
+
+> **"Where engineering meets infinite curiosity."**
+> Mohammed Falah's hub for tech knowledge, engineering projects and community Q&A videos, in English and Arabic.
+
+| Route | Page |
+| :--- | :--- |
+| `/en`, `/ar` | 32-bit RPG homepage (`src/components/landing`, text in `src/data/landing.ts`) |
+| `/en/ide`, `/ar/ide` | The Cinematic IDE described below |
+
+`/` redirects to `/ar` for Arabic browsers and to `/en` for everyone else.
+
+---
+
+# The Cinematic IDE & Systems Portfolio
 
 > **"The Engineer as a Filmmaker."**  
 > A dark-mode, cinematic Integrated Development Environment (IDE) merged with a non-linear video editor (DaVinci Resolve meets Linear and Bloomberg Terminal).
@@ -35,19 +49,27 @@ The application is structured around a persistent IDE Viewport Shell hosting fou
 
 ---
 
-## Design System & Token Discipline
+## Design System: 32-Bit Retro-Tech
 
-| Token | Hex Value | Role |
+Colours are defined once, as CSS variables in `src/app/globals.css`, and used through Tailwind classes such as `bg-panel` and `text-ink`. Do not write hex values in components.
+
+| Token | Hex | Role |
 | :--- | :--- | :--- |
-| **Void Charcoal** | `#0B0E11` | Global base canvas and deepest viewport layer |
-| **Graphite UI** | `#1F2428` | Compartments, cards, panels, structural elevation |
-| **Border Slate** | `#2D333B` | Exposed 1px solid structural grid lines |
-| **Muted Ash** | `#8B949E` | Secondary metadata, coordinates, low-priority telemetry |
-| **Pure Signal** | `#F0F6FC` | Primary headings, code, and high-contrast typography |
-| **Hyper Cyan** | `#34D3D5` | **<5% strict discipline**: Active states, triggers, cursors |
+| `ground` | `#0E1F34` | Page background; text on accent, action and spark |
+| `panel` | `#1A3A63` | Cards, bars, panels |
+| `accent` | `#00A8E8` | Selected states, icons, fills. Not for small text on `panel` |
+| `accent-soft` | `#6CC4EE` | Small accent text, hover |
+| `action` | `#FF7A29` | Calls to action, HUD corners |
+| `spark` | `#FFD23F` | Badges, values, focus ring |
+| `frame` | `#062D50` | Homepage panel outlines; text on accent, action and spark |
+| `shade` | `#07111C` | Homepage hard offset shadows |
+| `paper` | `#F3F4EF` | Homepage text |
 
-- **Zero Softness**: Explicit `rounded-none` geometry with visible 1px compartment borders and corner coordinate ticks (`SYS.01 // [X:1920, Y:1080]`).
-- **Dual-Direction Grid Engine**: Built exclusively with CSS Logical Properties (`border-inline-start`, `ms-*`, `me-*`, `ps-*`, `pe-*`) for seamless LTR (`en`) / RTL (`ar`) mirroring while keeping code, coordinates, and telemetry strictly in Latin/English monospace.
+- **Type**: `type-hero` and `type-title` (Press Start 2P, or Changa Bold in Arabic) for short titles; `type-label` (Silkscreen 16px) for labels and buttons; IBM Plex Sans Arabic for body text; JetBrains Mono for code and telemetry.
+- **Shape**: square corners, 1-2px borders, hard offset shadows (`shadow-pixel`). No blur or gradients.
+- **Arabic on the homepage**: Changa Bold for headings, buttons, navigation and labels; IBM Plex Sans Arabic only for paragraphs, notes and the question box. Do not bring back Handjet: its font file has no Arabic script entry, so Safari shows its letters unjoined.
+- **Sprites**: `<PixelSprite name="data-cube" />` in the IDE, at multiples of 16px; SVG files in `public/brand/sprites` on the homepage.
+- **Direction**: CSS logical properties (`ms-*`, `pe-*`, `start-*`) mirror the layout for Arabic. Code, coordinates and timecodes stay left to right.
 
 ---
 
@@ -57,7 +79,7 @@ The application is structured around a persistent IDE Viewport Shell hosting fou
 Browser ──HTTPS──▶ Worker (workers/entry.ts)
                     ├── /api/presence  ──WebSocket──▶ Durable Object `PresenceRoom` (hibernatable)
                     └── everything else ─▶ Next.js 16 via OpenNext
-                          ├── /en, /ar           SSG, served from static assets
+                          ├── /en, /ar, /*/ide   SSG, served from static assets
                           ├── /api/intake        Rate Limit → Turnstile → D1 → Slack (waitUntil)
                           ├── /api/telemetry     GET: request.cf edge info + p75 Web Vitals (KV 60s)
                           │                      POST: RUM beacon sink → D1

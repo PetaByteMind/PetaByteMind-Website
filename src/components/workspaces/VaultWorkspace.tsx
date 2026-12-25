@@ -14,6 +14,9 @@ import {
   Layers,
   Terminal,
 } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { Panel } from '@/components/ui/Panel';
+import { PixelSprite } from '@/components/ui/PixelSprite';
 
 export function VaultWorkspace() {
   const { complexityFilter, setComplexityFilter } = useWorkspace();
@@ -78,65 +81,63 @@ export function VaultWorkspace() {
   return (
     <div className="w-full h-full flex flex-col space-y-4 p-3 md:p-4 overflow-y-auto">
       {/* Header Banner */}
-      <section className="relative w-full bg-void border border-slate-border p-4 select-none">
+      <Panel className="w-full p-4 select-none">
         <ReticleCorner position="top-left" label="VAULT.01 // SPECS" />
         <ReticleCorner position="top-right" label="SECURITY: LEVEL 4" />
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="w-2 h-2 bg-cyan-hyper" />
-              <h2 className="text-base sm:text-lg font-mono font-bold text-signal-pure uppercase tracking-wider">
+              <PixelSprite name="circuit-block" />
+              <h2 className="type-title text-ink">
                 {t('vault.title')}
               </h2>
             </div>
-            <p className="text-xs font-sans text-ash-muted max-w-2xl leading-relaxed">
+            <p className="text-sm font-sans text-muted max-w-2xl leading-relaxed">
               {t('vault.subtitle')}
             </p>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-[11px] text-ash-muted">
-            <span className="px-2 py-1 bg-graphite border border-slate-border">
-              SNIPPETS: <span className="text-cyan-hyper font-semibold">{filteredSnippets.length}</span>
+          <div className="flex items-center gap-2 font-mono text-xs text-muted">
+            <span className="px-2 py-1 bg-panel border border-edge">
+              SNIPPETS: <span className="text-accent-soft font-semibold">{filteredSnippets.length}</span>
             </span>
           </div>
         </div>
 
         {/* Complexity Filter Navigation Bar */}
-        <div className="mt-4 pt-3 border-t border-slate-border flex items-center gap-1.5 overflow-x-auto pb-1">
-          <Sliders className="w-3.5 h-3.5 text-cyan-hyper shrink-0 me-1" />
+        <div className="mt-4 pt-3 border-t border-edge flex md:flex-wrap items-center gap-2 overflow-x-auto p-1 pb-2">
+          <Sliders className="w-3.5 h-3.5 text-accent shrink-0 me-1" />
           {filterButtons.map((btn) => {
             const isActive = complexityFilter === btn.id;
             return (
-              <button
+              <Button
                 key={btn.id}
+                variant={isActive ? 'selected' : 'secondary'}
+                aria-pressed={isActive}
                 onClick={() => setComplexityFilter(btn.id)}
-                className={`px-3 py-1.5 font-mono text-[10px] tracking-wider uppercase whitespace-nowrap transition-colors duration-100 ${
-                  isActive
-                    ? 'bg-graphite text-signal-pure border border-cyan-hyper shadow-cyan-subtle'
-                    : 'text-ash-muted hover:text-signal-pure hover:bg-graphite/50 border border-slate-border'
-                }`}
+                className="whitespace-nowrap"
               >
                 {t(btn.labelKey)}
-              </button>
+              </Button>
             );
           })}
         </div>
-      </section>
+      </Panel>
 
       {/* Compartment 1: Interactive Architecture Schematic */}
-      <section className="relative w-full bg-void border border-slate-border p-4 select-none">
+      <Panel className="w-full p-4 select-none">
         <ReticleCorner position="top-left" label="SCHEMATIC // BUS-04" />
         <ReticleCorner position="top-right" label="BUS: ZERO-COPY" />
 
-        <div className="flex items-center justify-between border-b border-slate-border pb-2.5 mb-4">
+        <div className="flex items-center justify-between border-b border-edge pb-2.5 mb-4">
           <div className="flex items-center gap-2">
-            <Layers className="w-3.5 h-3.5 text-cyan-hyper" />
-            <span className="font-mono text-xs font-bold text-signal-pure uppercase tracking-wider">
+            <Layers className="w-3.5 h-3.5 text-accent" />
+            <span className="type-label text-ink">
               {t('vault.architecture_schematic')}
             </span>
           </div>
-          <span className="font-mono text-[10px] text-ash-muted">
+          <span className="font-mono text-[11px] text-muted">
             CLICK STAGE TO INSPECT DATA PATH
           </span>
         </div>
@@ -149,36 +150,36 @@ export function VaultWorkspace() {
               <div
                 key={stage.id}
                 onClick={() => setActiveSchematicStage(stage.id)}
-                className={`p-3 bg-graphite/70 border cursor-pointer transition-all duration-150 ${
+                className={`p-3 bg-panel border-2 cursor-pointer transition-all duration-150 ${
                   isSelected
-                    ? 'border-cyan-hyper bg-graphite text-signal-pure shadow-cyan-subtle'
-                    : 'border-slate-border hover:border-cyan-hyper/80 hover:bg-graphite text-ash-muted hover:text-signal-pure shadow-none hover:shadow-cyan-subtle'
+                    ? 'border-spark text-ink shadow-pixel'
+                    : 'border-edge hover:border-accent hover:bg-panel text-muted hover:text-ink shadow-none hover:shadow-pixel'
                 }`}
               >
-                <div className="flex items-center justify-between text-[10px] font-mono mb-2">
-                  <span className="text-cyan-hyper font-semibold">STAGE 0{stage.id + 1}</span>
-                  <span className="px-1.5 py-0.5 bg-void border border-slate-border text-[9px]">
+                <div className="flex items-center justify-between text-[11px] font-mono mb-2">
+                  <span className="text-accent-soft font-semibold">STAGE 0{stage.id + 1}</span>
+                  <span className="px-1.5 py-0.5 bg-ground border border-edge text-[10px]">
                     {stage.tag}
                   </span>
                 </div>
-                <h4 className="font-mono text-xs font-bold text-signal-pure mb-1">
+                <h4 className="type-label text-ink mb-1">
                   {language === 'ar' ? stage.nameAr : stage.name}
                 </h4>
-                <p className="text-[11px] font-sans leading-relaxed text-ash-muted">
+                <p className="text-sm font-sans leading-relaxed text-muted">
                   {language === 'ar' ? stage.descAr : stage.desc}
                 </p>
               </div>
             );
           })}
         </div>
-      </section>
+      </Panel>
 
       {/* Compartment 2: Timestamped Code Snapshot Cards */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between font-mono text-xs text-ash-muted px-1">
+        <div className="flex items-center justify-between font-mono text-xs text-muted px-1">
           <span className="flex items-center gap-2">
-            <FileCode className="w-3.5 h-3.5 text-cyan-hyper" />
-            <span className="font-bold text-signal-pure uppercase">
+            <FileCode className="w-3.5 h-3.5 text-accent" />
+            <span className="type-label text-ink">
               {t('vault.code_snapshot')}
             </span>
           </span>
@@ -189,63 +190,63 @@ export function VaultWorkspace() {
           {filteredSnippets.map((snippet) => (
             <div
               key={snippet.id}
-              className="relative bg-void border border-slate-border hover:border-cyan-hyper/80 transition-all duration-150 overflow-hidden group select-text shadow-none hover:shadow-cyan-subtle"
+              className="relative bg-ground border border-edge hover:border-accent transition-all duration-150 overflow-hidden group select-text shadow-none hover:shadow-pixel"
             >
               <ReticleCorner position="top-left" label={snippet.timestamp} />
 
               {/* Code Snapshot Header */}
-              <div className="bg-graphite border-b border-slate-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs select-none">
+              <div className="bg-panel border-b border-edge px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs select-none">
                 <div className="flex items-center gap-3">
-                  <span className="px-2 py-0.5 bg-void border border-cyan-hyper text-cyan-hyper font-bold text-[10px]">
+                  <span className="px-2 py-0.5 bg-spark text-ground font-bold text-[11px]">
                     {snippet.timestamp}
                   </span>
-                  <span className="text-signal-pure font-semibold text-xs">
+                  <span className="text-ink font-semibold text-xs break-all">
                     {snippet.file}
                   </span>
-                  <span className="text-[10px] text-ash-muted hidden sm:inline">
+                  <span className="text-[11px] text-muted hidden sm:inline">
                     [{snippet.language.toUpperCase()}]
                   </span>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
                     onClick={() => handleCopy(snippet.id, snippet.code)}
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-void hover:bg-slate-border/50 border border-slate-border text-signal-pure text-[10px] font-mono transition-colors"
+                    className="!py-1"
                   >
                     {copiedId === snippet.id ? (
                       <>
-                        <Check className="w-3 h-3 text-cyan-hyper" />
-                        <span className="text-cyan-hyper">COPIED</span>
+                        <Check className="w-4 h-4 text-success" />
+                        <span className="text-success">COPIED</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3 h-3 text-ash-muted" />
+                        <Copy className="w-4 h-4" />
                         <span>COPY SOURCE</span>
                       </>
                     )}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
               {/* Code Snippet Title */}
               <div className="px-4 pt-3 pb-1 select-none">
-                <h3 className="text-xs sm:text-sm font-mono font-bold text-signal-pure">
+                <h3 className="type-label text-ink">
                   {language === 'ar' ? snippet.titleAr : snippet.title}
                 </h3>
               </div>
 
               {/* Syntax Highlighted Code Viewer */}
-              <div className="p-4 overflow-x-auto bg-[#07090C] border-y border-slate-border/60">
-                <pre className="font-mono text-xs text-signal-pure/90 leading-relaxed">
+              <div className="p-4 overflow-x-auto bg-well border-y border-edge">
+                <pre className="font-mono text-xs text-ink leading-relaxed">
                   <code>{snippet.code}</code>
                 </pre>
               </div>
 
               {/* Technical Takeaway */}
-              <div className="p-3 bg-graphite/40 flex items-start gap-2.5 text-xs font-sans text-ash-muted select-none">
-                <Terminal className="w-4 h-4 text-cyan-hyper shrink-0 mt-0.5" />
+              <div className="p-3 bg-panel-low flex items-start gap-2.5 text-sm font-sans text-muted select-none">
+                <Terminal className="w-4 h-4 text-accent shrink-0 mt-0.5" />
                 <div className="leading-relaxed">
-                  <span className="font-mono font-semibold text-signal-pure me-1">
+                  <span className="font-mono font-semibold text-ink me-1">
                     ENGINEERING VERIFICATION:
                   </span>
                   {language === 'ar' ? snippet.takeawayAr : snippet.takeaway}

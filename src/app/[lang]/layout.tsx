@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import '../globals.css';
-import { Providers } from '../providers';
-import { LANGUAGES, SITE_META, SITE_URL, isLanguage } from '@/lib/i18n';
+import { fontVariables } from '../fonts';
+import { StartAtTop } from '@/components/system/StartAtTop';
+import { WebVitalsReporter } from '@/components/system/WebVitalsReporter';
+import { THEME_COLOR } from '@/lib/brand';
+import { LANGUAGES, SITE_META, SITE_URL, isLanguage, pageMetadata } from '@/lib/i18n';
 
 export const dynamicParams = false;
 
@@ -11,7 +14,7 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0B0E11',
+  themeColor: THEME_COLOR,
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
@@ -21,26 +24,19 @@ export const viewport: Viewport = {
 export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Promise<Metadata> {
   const { lang } = await params;
   if (!isLanguage(lang)) return {};
-  const meta = SITE_META[lang];
   return {
     metadataBase: new URL(SITE_URL),
-    title: meta.title,
-    description: meta.description,
-    icons: { icon: '/favicon.jpg' },
-    alternates: {
-      canonical: `/${lang}`,
-      languages: { en: '/en', ar: '/ar', 'x-default': '/en' },
+    applicationName: 'PetaByteMind',
+    // src/app/favicon.ico (32 and 48px) is linked by Next automatically.
+    icons: {
+      icon: [
+        { url: '/brand/icon-48.png', sizes: '48x48', type: 'image/png' },
+        { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+      apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
-    openGraph: {
-      type: 'website',
-      url: `/${lang}`,
-      siteName: 'PetaByteMind',
-      title: meta.title,
-      description: meta.description,
-      locale: lang === 'ar' ? 'ar_IQ' : 'en_US',
-      alternateLocale: lang === 'ar' ? ['en_US'] : ['ar_IQ'],
-    },
-    twitter: { card: 'summary', title: meta.title, description: meta.description },
+    ...pageMetadata(lang, SITE_META[lang]),
   };
 }
 
@@ -49,17 +45,11 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
   if (!isLanguage(lang)) notFound();
 
   return (
-    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="bg-void text-signal-pure font-sans antialiased selection:bg-cyan-hyper/30 selection:text-signal-pure">
-        <Providers language={lang}>{children}</Providers>
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={fontVariables}>
+      <body className="bg-ground text-ink font-sans antialiased selection:bg-accent selection:text-ground">
+        <StartAtTop />
+        <WebVitalsReporter />
+        {children}
       </body>
     </html>
   );

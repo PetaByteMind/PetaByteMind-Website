@@ -166,13 +166,13 @@ export function DirectionProvider({
   const [language, setLanguageState] = useState<Language>(initialLanguage);
   const direction: Direction = language === 'ar' ? 'rtl' : 'ltr';
 
-  // The route (/en | /ar) owns the language: switch instantly in place, then sync the URL for SEO and sharing.
+  // The route (/en/ide | /ar/ide) owns the language: switch instantly in place, then sync the URL for SEO and sharing.
   const setLanguage = (lang: Language) => {
     if (lang === language) return;
     setLanguageState(lang);
     document.documentElement.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
     document.documentElement.setAttribute('lang', lang);
-    router.replace(`/${lang}`, { scroll: false });
+    router.replace(`/${lang}/ide`, { scroll: false });
   };
 
   const toggleLanguage = () => setLanguage(language === 'en' ? 'ar' : 'en');

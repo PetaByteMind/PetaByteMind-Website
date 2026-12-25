@@ -6,6 +6,7 @@ import { useDirection } from '@/context/DirectionContext';
 import { SYSTEM_PILLARS } from '@/data/content';
 import type { SystemPillarId } from '@/types';
 import { ReticleCorner } from './ReticleCorner';
+import { PixelSprite } from '@/components/ui/PixelSprite';
 
 export function SystemNodeGraph() {
   const { activePillarNode, setActivePillarNode } = useWorkspace();
@@ -41,21 +42,21 @@ export function SystemNodeGraph() {
   };
 
   return (
-    <div className="relative w-full h-full min-h-[420px] bg-void border border-slate-border p-4 flex flex-col justify-between overflow-hidden select-none">
+    <div className="relative w-full h-full min-h-[420px] bg-ground border border-edge p-4 flex flex-col justify-between overflow-hidden select-none">
       <ReticleCorner position="top-left" label="TOPOLOGY // GRAPH-01" />
       <ReticleCorner position="top-right" label="CLK: 4.80GHz" />
       <ReticleCorner position="bottom-left" label="NODES: 04 ACTIVE" />
       <ReticleCorner position="bottom-right" label="BUS: RING-SYNC" />
 
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-slate-border pb-2.5 mb-2 z-10">
+      <div className="flex items-center justify-between border-b border-edge pb-2.5 mb-2 z-10">
         <div className="flex items-center gap-2">
-          <span className="w-1.5 h-1.5 bg-cyan-hyper" />
-          <span className="font-mono text-xs font-semibold text-signal-pure tracking-wider uppercase">
+          <span className="w-1.5 h-1.5 bg-accent" />
+          <span className="type-label text-ink">
             {language === 'ar' ? 'طبولوجيا النظم التفاعلية' : 'INTERACTIVE SYSTEM TOPOLOGY'}
           </span>
         </div>
-        <span className="font-mono text-[10px] text-ash-muted">
+        <span className="font-mono text-[11px] text-muted">
           SELECT NODE TO INSPECT BUS
         </span>
       </div>
@@ -65,44 +66,27 @@ export function SystemNodeGraph() {
         <svg
           viewBox="0 0 1000 600"
           className="w-full h-full max-h-[380px]"
+          shapeRendering="crispEdges"
           preserveAspectRatio="xMidYMid meet"
         >
           {/* Subtle Background Grid Mesh */}
           <defs>
             <pattern id="node-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1F2428" strokeWidth="0.75" />
+              <path d="M 40 0 L 0 0 0 40" fill="none" strokeWidth="1" className="stroke-panel-low" />
             </pattern>
-            <linearGradient id="cyan-glow" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#34D3D5" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#1F2428" stopOpacity="0.2" />
-            </linearGradient>
           </defs>
           <rect width="1000" height="600" fill="url(#node-grid)" />
 
           {/* Central Bus Circle */}
-          <circle
-            cx="500"
-            cy="300"
-            r="120"
-            fill="none"
-            stroke="#2D333B"
-            strokeWidth="1"
-            strokeDasharray="4 4"
-          />
-          <circle
-            cx="500"
-            cy="300"
-            r="8"
-            fill="#1F2428"
-            stroke="#34D3D5"
-            strokeWidth="1"
-          />
+          <rect x="380" y="180" width="240" height="240" fill="none" strokeWidth="2" strokeDasharray="8 8" className="stroke-edge" />
+          <svg x="476" y="276" width="48" height="48">
+            <PixelSprite name="microchip" size={48} />
+          </svg>
           <text
             x="500"
-            y="325"
+            y="346"
             textAnchor="middle"
-            fill="#8B949E"
-            className="font-mono text-[11px] tracking-widest"
+            className="font-mono text-[14px] fill-muted"
           >
             SYS.CENTRAL.BUS
           </text>
@@ -121,9 +105,8 @@ export function SystemNodeGraph() {
                   y1={p1.y}
                   x2={p2.x}
                   y2={p2.y}
-                  stroke={active ? '#34D3D5' : '#2D333B'}
-                  strokeWidth={active ? 1.75 : 1}
-                  className="transition-colors duration-150"
+                  strokeWidth={active ? 4 : 2}
+                  className={active ? 'stroke-accent' : 'stroke-edge'}
                 />
                 {/* Pulse along active edge */}
                 {active && (
@@ -132,10 +115,9 @@ export function SystemNodeGraph() {
                     y1={p1.y}
                     x2={p2.x}
                     y2={p2.y}
-                    stroke="#F0F6FC"
-                    strokeWidth={2}
-                    strokeDasharray="12 48"
-                    className="animate-pulse"
+                    strokeWidth={4}
+                    strokeDasharray="8 48"
+                    className="animate-pulse stroke-spark"
                   />
                 )}
               </g>
@@ -158,60 +140,42 @@ export function SystemNodeGraph() {
                 onMouseLeave={() => setHoveredNode(null)}
                 className="cursor-pointer group"
               >
-                {/* Outer Ring */}
-                <circle
-                  r={isActive ? 38 : 32}
-                  fill="#0B0E11"
-                  stroke={isActive ? '#34D3D5' : '#2D333B'}
-                  strokeWidth={isActive ? 2 : 1}
-                  className="transition-all duration-150"
-                />
-
-                {/* Inner Compartment Fill */}
-                <circle
-                  r={isActive ? 28 : 24}
-                  fill={isActive ? '#1F2428' : '#14181D'}
-                  stroke={isActive ? '#34D3D5' : '#2D333B'}
-                  strokeWidth="1"
-                />
+                {/* Stepped node tile */}
+                <rect x="-36" y="-36" width="72" height="72" strokeWidth="4" className={isActive ? 'fill-accent stroke-spark' : 'fill-panel stroke-edge'} />
 
                 {/* Index Monogram Text */}
                 <text
                   x="0"
-                  y="-4"
+                  y="4"
                   textAnchor="middle"
-                  fill={isActive ? '#34D3D5' : '#8B949E'}
-                  className="font-mono text-[12px] font-bold"
+                  className={`font-brand text-[16px] ${isActive ? 'fill-ground' : 'fill-ink'}`}
                 >
                   {node.index}
                 </text>
                 <text
                   x="0"
-                  y="12"
+                  y="24"
                   textAnchor="middle"
-                  fill={isActive ? '#F0F6FC' : '#8B949E'}
-                  className="font-mono text-[8px] uppercase tracking-wider"
+                  className={`font-mono text-[12px] ${isActive ? 'fill-ground' : 'fill-muted'}`}
                 >
                   PILLAR
                 </text>
 
                 {/* Node Title Label Box */}
-                <g transform="translate(0, 52)">
+                <g transform="translate(0, 62)">
                   <rect
-                    x="-100"
-                    y="-12"
-                    width="200"
-                    height="24"
-                    fill="#1F2428"
-                    stroke={isActive ? '#34D3D5' : '#2D333B'}
-                    strokeWidth="1"
+                    x="-190"
+                    y="-16"
+                    width="380"
+                    height="32"
+                    strokeWidth="2"
+                    className={isActive ? 'fill-ground stroke-spark' : 'fill-panel stroke-edge'}
                   />
                   <text
                     x="0"
-                    y="4"
+                    y="6"
                     textAnchor="middle"
-                    fill={isActive ? '#F0F6FC' : '#8B949E'}
-                    className="font-mono text-[10px] font-semibold tracking-wider uppercase"
+                    className={`font-label text-[16px] uppercase ${isActive ? 'fill-spark' : 'fill-ink'}`}
                   >
                     {language === 'ar' ? node.labelAr : node.label}
                   </text>
@@ -223,12 +187,12 @@ export function SystemNodeGraph() {
       </div>
 
       {/* Footer Navigation Bar */}
-      <div className="flex items-center justify-between border-t border-slate-border pt-2 text-[10px] font-mono text-ash-muted z-10">
+      <div className="flex items-center justify-between border-t border-edge pt-2 text-[11px] font-mono text-muted z-10">
         <div className="flex items-center gap-3">
-          <span>ACTIVE: <span className="text-cyan-hyper">{currentPillar.index}{' // '}{currentPillar.label}</span></span>
+          <span>ACTIVE: <span className="text-accent-soft">{currentPillar.index}{' // '}{currentPillar.label}</span></span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-none bg-cyan-hyper inline-block" />
+          <span className="w-2 h-2 bg-accent inline-block" />
           <span>CONNECTED BUS: {currentPillar.connectedTo.length} NODES</span>
         </div>
       </div>

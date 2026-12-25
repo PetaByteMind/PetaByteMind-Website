@@ -24,6 +24,10 @@ expect() { # expect <name> <expected-status> <curl args...>
 
 expect "GET /en" 200 "$BASE/en"
 expect "GET /ar" 200 "$BASE/ar"
+expect "GET /en/ide" 200 "$BASE/en/ide"
+expect "GET /ar/ide" 200 "$BASE/ar/ide"
+expect "GET /favicon.ico" 200 "$BASE/favicon.ico"
+expect "GET portrait" 200 "$BASE/brand/portrait.png"
 expect "GET / → redirect" 307 "$BASE/"
 expect "GET /sitemap.xml" 200 "$BASE/sitemap.xml"
 expect "GET /api/telemetry" 200 "$BASE/api/telemetry"

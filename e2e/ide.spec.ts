@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { renderedFonts } from './fonts';
 
 const WORKSPACES = ['cmd', 'vault', 'dossier', 'network'] as const;
 const VIEWPORTS = [
@@ -26,8 +27,8 @@ test.describe('routing & i18n', () => {
   });
 
   for (const [lang, dir] of [['en', 'ltr'], ['ar', 'rtl']] as const) {
-    test(`/${lang} is server-rendered with lang=${lang} dir=${dir} and hreflang alternates`, async ({ request }) => {
-      const html = await (await request.get(`/${lang}`)).text();
+    test(`/${lang}/ide is server-rendered with lang=${lang} dir=${dir} and hreflang alternates`, async ({ request }) => {
+      const html = await (await request.get(`/${lang}/ide`)).text();
       expect(html).toContain(`<html lang="${lang}" dir="${dir}"`);
       expect(html).toMatch(/hrefLang="ar"/);
       expect(html).toMatch(/hrefLang="x-default"/);
@@ -35,16 +36,16 @@ test.describe('routing & i18n', () => {
   }
 
   test('language toggle switches direction and URL', async ({ page }) => {
-    await page.goto('/en');
+    await page.goto('/en/ide');
     await page.getByTestId('lang-toggle').click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page).toHaveURL(/\/ar$/);
+    await expect(page).toHaveURL(/\/ar\/ide$/);
   });
 });
 
 test.describe('command palette', () => {
   test('Ctrl+K opens, Escape closes, and dispatch switches workspace', async ({ page }) => {
-    await page.goto('/en');
+    await page.goto('/en/ide');
     await page.keyboard.press('Control+k');
     const input = page.getByPlaceholder(/./).first();
     await expect(input).toBeFocused();
@@ -59,7 +60,7 @@ test.describe('command palette', () => {
 
 test.describe('content integrity', () => {
   test('Systems Blueprints shows design studies and the real roadmap — no fabricated citations', async ({ page }) => {
-    await page.goto('/en');
+    await page.goto('/en/ide');
     await page.getByTestId('nav-dossier').click();
     const main = page.locator('main');
     await expect(main.getByRole('heading', { name: 'SYSTEMS BLUEPRINTS' })).toBeVisible();
@@ -71,7 +72,7 @@ test.describe('content integrity', () => {
   });
 
   test('no hardcoded vanity telemetry remains', async ({ page }) => {
-    await page.goto('/en');
+    await page.goto('/en/ide');
     for (const id of WORKSPACES) {
       await page.getByTestId(`nav-${id}`).click();
       await expect(page.locator('body')).not.toContainText(/1,420|1420 ONLINE|14ms \(LOCKED\)|IEEE-1588/);
@@ -79,7 +80,7 @@ test.describe('content integrity', () => {
   });
 
   test('intake form renders with Turnstile and honeypot', async ({ page }) => {
-    await page.goto('/en');
+    await page.goto('/en/ide');
     await page.getByTestId('nav-network').click();
     const form = page.getByTestId('intake-form');
     await expect(form.getByLabel(/GITHUB HANDLE/)).toBeVisible();
@@ -89,12 +90,12 @@ test.describe('content integrity', () => {
   });
 });
 
-test.describe('1px grid integrity: no horizontal overflow', () => {
+test.describe('IDE 1px grid integrity: no horizontal overflow', () => {
   for (const vp of VIEWPORTS) {
     for (const lang of ['en', 'ar'] as const) {
       test(`${vp.name} ${lang}`, async ({ page }) => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
-        await page.goto(`/${lang}`);
+        await page.goto(`/${lang}/ide`);
         for (const id of WORKSPACES) {
           await page.getByTestId(`nav-${id}`).click();
           await expect(page.getByTestId(`nav-${id}`)).toHaveAttribute('aria-current', 'page');
@@ -105,4 +106,25 @@ test.describe('1px grid integrity: no horizontal overflow', () => {
       });
     }
   }
+});
+
+test('Arabic IDE text never falls back to a system font', async ({ page }) => {
+  await page.goto('/ar/ide');
+  await page.evaluate(() => document.fonts.ready);
+  // Tag visible elements whose own text is Arabic, leaving out ones with symbols no brand font covers.
+  const count = await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let found = 0;
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement!;
+      const text = el.textContent ?? '';
+      if (!/[\u0621-\u064a]/.test(text) || !/^[\u0600-\u06ff\w\s:/[\].,-]+$/.test(text) || !el.offsetParent) continue;
+      el.dataset.arabicText = '';
+      found += 1;
+    }
+    return found;
+  });
+  expect(count).toBeGreaterThan(5);
+  const fonts = await renderedFonts(page, '[data-arabic-text]');
+  expect(fonts.filter((name) => name.startsWith('system:'))).toEqual([]);
 });

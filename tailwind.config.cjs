@@ -1,58 +1,49 @@
+/** Colours are defined once, in src/app/globals.css. */
+const token = (name) => `rgb(var(--c-${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
       colors: {
-        void: "#0B0E11",
-        graphite: "#1F2428",
-        slate: {
-          border: "#2D333B",
-        },
-        ash: {
-          muted: "#8B949E",
-        },
-        signal: {
-          pure: "#F0F6FC",
-        },
-        cyan: {
-          hyper: "#34D3D5",
-        },
+        ground: token("ground"),
+        panel: { DEFAULT: token("panel"), low: token("panel-low"), high: token("panel-high") },
+        well: token("well"),
+        edge: token("edge"),
+        ink: token("ink"),
+        muted: token("muted"),
+        accent: { DEFAULT: token("accent"), soft: token("accent-soft"), low: token("accent-low") },
+        action: { DEFAULT: token("action"), high: token("action-high"), low: token("action-low") },
+        spark: token("spark"),
+        success: token("success"),
+        danger: token("danger"),
+        frame: token("frame"),
+        shade: token("shade"),
+        paper: token("paper"),
+        hp: { DEFAULT: token("hp"), high: token("hp-high") },
       },
       fontFamily: {
-        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "'Segoe UI'", "Roboto", "sans-serif"],
-        mono: ["'JetBrains Mono'", "Consolas", "'Courier New'", "monospace"],
-        arabic: ["'IBM Plex Sans Arabic'", "'Segoe UI Arabic'", "'Noto Sans Arabic'", "sans-serif"],
+        brand: "var(--font-role-brand)",
+        display: "var(--font-role-display)",
+        label: "var(--font-role-label)",
+        sans: "var(--font-role-body)",
+        mono: "var(--font-role-mono)",
       },
       borderRadius: {
         none: "0px",
         sm: "2px",
+        DEFAULT: "4px",
       },
       boxShadow: {
-        none: "none",
-        "cyan-subtle": "0 0 10px -2px rgba(52, 211, 213, 0.3)",
-      },
-      transitionTimingFunction: {
-        step: "steps(2, jump-none)",
-        snappy: "cubic-bezier(0.16, 1, 0.3, 1)",
-      },
-      keyframes: {
-        scanline: {
-          "0%": { transform: "translateY(-100%)" },
-          "100%": { transform: "translateY(100%)" },
-        },
-        pulseCyan: {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0.3" },
-        },
-      },
-      animation: {
-        scanline: "scanline 8s linear infinite",
-        "pulse-cyan": "pulseCyan 2s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        pixel: "4px 4px 0 0 rgb(var(--c-well))",
+        "pixel-accent": "4px 4px 0 0 rgb(var(--c-accent))",
+        "bevel-panel": "var(--bevel-panel), var(--drop-panel)",
+        "bevel-plate": "var(--bevel-plate), var(--drop-panel)",
+        "bevel-hud": "var(--bevel-hud)",
       },
     },
   },

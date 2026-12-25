@@ -140,7 +140,7 @@ impl<const CAPACITY: usize> RaftLogBuffer<CAPACITY> {
     timestamp: '19:30',
     file: 'engine/pipeline/zero_copy_frame.c',
     title: 'Kernel io_uring Multi-Buffer Exchange for 4K AV1 Streams',
-    titleAr: 'تبادل حزم متعدد عبر io_uring لدفق فيديو 4K AV1 المباشر',
+    titleAr: 'تبادل حزم متعدد عبر io_uring لدفق فيديو 4K AV1',
     complexity: 'silicon_limits',
     language: 'c',
     code: `static int setup_io_uring_stream_ring(struct stream_ctx *ctx) {
