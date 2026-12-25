@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const LANGS = [
-  { lang: 'en', dir: 'ltr', title: 'Where engineering meets infinite curiosity', ask: 'The orange phone is on', host: 'Mohammed Falah' },
-  { lang: 'ar', dir: 'rtl', title: 'حيث تلتقي الهندسة بفضول لا حدود له', ask: 'الهاتف البرتقالي بانتظارك', host: 'محمد فلاح' },
+  { lang: 'en', dir: 'ltr', title: 'Where engineering meets infinite curiosity', ask: 'The orange phone is on', host: 'Mohammed Falah', video: 'Mohammed could answer it in an upcoming video.', menu: 'PetaByteMind menu', links: ['Hub', 'Ask', 'Follow'], top: 'Back to top' },
+  { lang: 'ar', dir: 'rtl', title: 'حيث تلتقي الهندسة بفضول لا حدود له', ask: 'الهاتف البرتقالي بانتظارك', host: 'محمد فلاح', video: 'وقد يجيب عنه محمد في أحد الفيديوهات القادمة.', menu: 'قائمة PetaByteMind', links: ['المحتوى', 'اسأل', 'تابعنا'], top: 'العودة إلى الأعلى' },
 ] as const;
 
 const VIEWPORTS = [
@@ -40,7 +40,7 @@ async function overflowing(page: Page) {
   });
 }
 
-for (const { lang, dir, title, ask, host } of LANGS) {
+for (const { lang, dir, title, ask, host, video, menu, links, top } of LANGS) {
   test.describe(`homepage /${lang}`, () => {
     test('is server-rendered in the right language and direction', async ({ request }) => {
       const html = await (await request.get(`/${lang}`)).text();
@@ -60,7 +60,7 @@ for (const { lang, dir, title, ask, host } of LANGS) {
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
       await expect(page.getByRole('heading', { level: 2, name: host })).toBeVisible();
       await expect(page.getByRole('heading', { level: 2, name: ask })).toBeVisible();
-      await expect(page.locator('#hub article')).toHaveCount(3);
+      await expect(page.locator('#content article')).toHaveCount(3);
       await expect(page.getByTestId('stats').locator('dt')).toHaveCount(6);
       await expect(page.locator('html')).toHaveCSS('direction', dir);
 
@@ -96,6 +96,83 @@ for (const { lang, dir, title, ask, host } of LANGS) {
       await expect.poll(async () => new URL((await x.getAttribute('href'))!).searchParams.get('text')).toBe(`@PetaByteMind ${question}`);
     });
 
+    test('promises videos, never a live stream', async ({ page }) => {
+      await page.goto(`/${lang}`);
+      await expect(page.locator('#ask')).toContainText(video);
+      const text = `${await page.title()} ${await page.locator('meta[name="description"]').getAttribute('content')} ${await page.locator('body').innerText()}`;
+      expect(text).not.toMatch(/\blive\b|stream|بث|مباشر/i);
+    });
+
+    for (const vp of [VIEWPORTS[1], VIEWPORTS[4]]) {
+      test(`scrolling swaps the navbar for the floating emblem: ${vp.name}`, async ({ page }) => {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.goto(`/${lang}`);
+        const navbar = page.getByTestId('navbar');
+        const hud = page.getByTestId('brain-hud');
+        const button = hud.getByRole('button', { name: menu });
+        const panel = page.locator('#brain-menu');
+        const scrollTo = (y: number) => page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+
+        await scrollTo(79);
+        await expect(navbar).toBeVisible();
+        await expect(hud).toHaveCount(0);
+
+        await scrollTo(80);
+        await expect(navbar).toBeHidden();
+        await expect(button).toBeVisible();
+        await expect(button).toHaveAttribute('aria-expanded', 'false');
+        await expect(panel).toBeHidden();
+        await expect(hud).toHaveCSS('pointer-events', 'none');
+        await expect(button).toHaveCSS('pointer-events', 'auto');
+        // Top corner on the reading-start side: 16px from the left in English, from the right in Arabic.
+        const box = (await button.boundingBox())!;
+        const inner = await page.evaluate(() => document.documentElement.clientWidth);
+        expect(box.y).toBe(16);
+        expect(dir === 'rtl' ? inner - box.x - box.width : box.x).toBe(16);
+
+        // Opens with everything inside, and nothing spills sideways.
+        await button.click();
+        await expect(button).toHaveAttribute('aria-expanded', 'true');
+        for (const name of links) await expect(panel.getByRole('link', { name })).toBeVisible();
+        await expect(panel.getByRole('link', { name: 'English' })).toBeVisible();
+        await expect(panel.getByRole('link', { name: 'عربي' })).toBeVisible();
+        expect(await overflowing(page)).toEqual({ page: 0, out: [] });
+
+        // Escape closes it and returns focus; so does a click outside; so does the button.
+        await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(button).toBeFocused();
+        await expect(button).toHaveCSS('outline-color', 'rgb(255, 210, 63)');
+        await page.keyboard.press('Enter');
+        await expect(panel).toBeVisible();
+        await page.mouse.click(vp.width / 2, vp.height - 20);
+        await expect(panel).toBeHidden();
+        await button.click();
+        await button.click();
+        await expect(panel).toBeHidden();
+
+        // A link navigates, closes the menu and leaves the section heading clear of the button.
+        await button.click();
+        await panel.getByRole('link', { name: links[1] }).click();
+        await expect(page).toHaveURL(/#ask$/);
+        await expect(panel).toBeHidden();
+        // It lands 80px down, or lower when the page ends first on a tall window.
+        const landing = await page.evaluate(() => {
+          const askTop = document.querySelector('#ask')!.getBoundingClientRect().top + window.scrollY;
+          return Math.max(80, askTop - (document.documentElement.scrollHeight - window.innerHeight));
+        });
+        await expect.poll(async () => Math.abs((await page.locator('#ask').boundingBox())!.y - landing)).toBeLessThanOrEqual(1);
+        await expect(page.locator('#ask').getByRole('heading', { name: ask })).toBeInViewport();
+
+        // Back to top restores the full bar.
+        await button.click();
+        await panel.getByRole('button', { name: top }).click();
+        await expect(navbar).toBeVisible();
+        await expect(hud).toHaveCount(0);
+        expect(await page.evaluate(() => window.scrollY)).toBeLessThan(80);
+      });
+    }
+
     for (const vp of VIEWPORTS) {
       test(`no horizontal overflow: ${vp.name} ${vp.width}px`, async ({ page }) => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -111,6 +188,8 @@ test('language toggle switches direction, URL and text, and keeps the unsent que
   await page.goto('/en');
   const toggle = page.getByTestId('lang-toggle');
   await page.locator('#question').fill('Is my index used?');
+  // Typing scrolled the page down; the full bar is back at the top.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
   await toggle.getByRole('link', { name: 'عربي' }).click();
   await expect(page).toHaveURL(/\/ar$/);
@@ -126,12 +205,34 @@ test('language toggle switches direction, URL and text, and keeps the unsent que
   await expect(page.getByRole('heading', { level: 1, name: LANGS[0].title })).toBeVisible();
 });
 
-test('navbar links jump to their sections, clear of the sticky bar', async ({ page }) => {
-  await page.goto('/en');
-  for (const [name, id] of [['Hub', 'hub'], ['Ask', 'ask']] as const) {
+test('floating menu switches language in place', async ({ page }) => {
+  await page.goto('/en#ask');
+  await page.getByRole('button', { name: LANGS[0].menu }).click();
+  await page.getByTestId('lang-toggle-menu').getByRole('link', { name: 'عربي' }).click();
+  await expect(page).toHaveURL(/\/ar$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('button', { name: LANGS[1].menu })).toHaveAttribute('aria-expanded', 'false');
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(80);
+});
+
+test('reduced motion: no menu animation and an instant return to the top', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto('/en#ask');
+  await page.getByRole('button', { name: LANGS[0].menu }).click();
+  await expect(page.locator('#brain-menu')).toHaveCSS('animation-name', 'none');
+  await page.getByRole('button', { name: LANGS[0].top }).click();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await ctx.close();
+});
+
+test('navbar links jump to their sections', async ({ page }) => {
+  for (const [name, id] of [['Hub', 'content'], ['Ask', 'ask'], ['Follow', 'follow']] as const) {
+    // The full bar only exists at the top of the page.
+    await page.goto('/en');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name }).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
-    await expect(page.locator(`#${id} h2`)).toBeInViewport();
+    await expect(page.locator(`#${id}`)).toBeInViewport();
   }
 });
 

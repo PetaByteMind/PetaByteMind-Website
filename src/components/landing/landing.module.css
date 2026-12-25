@@ -22,6 +22,11 @@
   image-rendering: pixelated;
 }
 
+/* Shrunk from 96px artwork, which nearest-neighbour scaling would break up */
+.page .emblem {
+  image-rendering: auto;
+}
+
 .page :focus-visible {
   outline: 4px solid rgb(var(--c-spark));
   outline-offset: 4px;
@@ -206,6 +211,11 @@
   margin-top: 16px;
 }
 
+/* Scrolled: the floating emblem takes over. The bar keeps its space, so nothing shifts. */
+.bar[data-collapsed] {
+  visibility: hidden;
+}
+
 .hud {
   display: flex;
   align-items: center;
@@ -241,6 +251,49 @@
 .links a:hover {
   background: rgb(var(--c-frame));
   color: rgb(var(--c-spark));
+}
+
+/* Floating emblem menu */
+.menu:not([hidden]) {
+  animation: open 0.12s steps(3, jump-none);
+}
+
+@keyframes open {
+  from {
+    transform: translateY(-8px);
+  }
+}
+
+.menu nav a,
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  font: 400 16px/24px var(--font-role-label);
+  text-align: start;
+}
+
+.menu nav a:hover,
+.top:hover {
+  background: rgb(var(--c-frame));
+  color: rgb(var(--c-spark));
+}
+
+.top {
+  margin-bottom: 8px;
+  border-top: 2px solid rgb(var(--c-panel));
+  color: rgb(var(--c-accent-soft));
+}
+
+.menu .lang {
+  box-shadow: none;
+}
+
+.menu .lang a {
+  flex: 1;
 }
 
 .lang {
@@ -587,6 +640,8 @@
 }
 
 [lang='ar'] .links a,
+[lang='ar'] .menu nav a,
+[lang='ar'] .top,
 [lang='ar'] .more,
 [lang='ar'] .footer .wrap {
   font: 400 18px/32px var(--font-role-body);
@@ -594,6 +649,13 @@
 
 [lang='ar'] .handle {
   font: 400 16px/24px var(--font-role-label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hop,
+  .menu:not([hidden]) {
+    animation: none;
+  }
 }
 
 @media (max-width: 1260px) {

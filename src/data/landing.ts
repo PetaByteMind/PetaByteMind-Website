@@ -19,7 +19,7 @@ type Tone = 'accent' | 'spark' | 'hp';
 
 interface LandingCopy {
   skip: string;
-  nav: { label: string; hub: string; ask: string; follow: string };
+  nav: NavCopy;
   hero: { title: string; lead: string; ask: string; explore: string };
   host: { name: string; role: string; portraitAlt: string; stats: ReadonlyArray<{ label: string; value: string; tone: Tone }> };
   hub: {
@@ -29,6 +29,16 @@ interface LandingCopy {
   };
   ask: AskCopy;
   social: string;
+}
+
+export interface NavCopy {
+  label: string;
+  content: string;
+  ask: string;
+  follow: string;
+  /** Accessible name of the floating emblem button. */
+  menu: string;
+  top: string;
 }
 
 export interface AskCopy {
@@ -49,10 +59,10 @@ const CODE = 'https://github.com/M11F20';
 export const LANDING: Record<Language, LandingCopy> = {
   en: {
     skip: 'Skip to content',
-    nav: { label: 'Main', hub: 'Hub', ask: 'Ask', follow: 'Follow' },
+    nav: { label: 'Main', content: 'Hub', ask: 'Ask', follow: 'Follow', menu: 'PetaByteMind menu', top: 'Back to top' },
     hero: {
       title: 'Where engineering meets infinite curiosity',
-      lead: "PetaByteMind is Mohammed Falah's hub for tech knowledge, engineering projects and live answers to questions from the community.",
+      lead: "PetaByteMind is Mohammed Falah's hub for tech knowledge, engineering projects and video answers to questions from the community.",
       ask: 'Ask a question',
       explore: 'Explore the hub',
     },
@@ -89,8 +99,8 @@ export const LANDING: Record<Language, LandingCopy> = {
         },
         {
           sprite: 'data-cube',
-          title: 'Live community Q&A',
-          body: 'Questions from the community, read off the orange phone and worked out live, wherever the day is happening.',
+          title: 'Community Q&A videos',
+          body: 'Questions from the community, read off the orange phone and answered on video, wherever the day is happening.',
           link: 'Send your question',
           href: '#ask',
         },
@@ -98,7 +108,7 @@ export const LANDING: Record<Language, LandingCopy> = {
     },
     ask: {
       title: 'The orange phone is on',
-      lead: 'Stuck on a query, a circuit or a career choice? Write it here and Mohammed could answer it in the next live Q&A.',
+      lead: 'Stuck on a query, a circuit or a career choice? Write it here and Mohammed could answer it in an upcoming video.',
       label: 'Your question',
       placeholder: 'Why is my SQL query so slow?',
       whatsapp: 'Send on WhatsApp',
@@ -110,10 +120,10 @@ export const LANDING: Record<Language, LandingCopy> = {
   },
   ar: {
     skip: 'انتقل إلى المحتوى',
-    nav: { label: 'الرئيسية', hub: 'المحتوى', ask: 'اسأل', follow: 'تابعنا' },
+    nav: { label: 'الرئيسية', content: 'المحتوى', ask: 'اسأل', follow: 'تابعنا', menu: 'قائمة PetaByteMind', top: 'العودة إلى الأعلى' },
     hero: {
       title: 'حيث تلتقي الهندسة بفضول لا حدود له',
-      lead: 'PetaByteMind منصة محمد فلاح للمعرفة التقنية والمشاريع الهندسية والإجابة المباشرة عن أسئلة المجتمع.',
+      lead: 'PetaByteMind منصة محمد فلاح للمعرفة التقنية والمشاريع الهندسية والإجابة عن أسئلة المجتمع بالفيديو.',
       ask: 'اطرح سؤالك',
       explore: 'استكشف المنصة',
     },
@@ -150,8 +160,8 @@ export const LANDING: Record<Language, LandingCopy> = {
         },
         {
           sprite: 'data-cube',
-          title: 'أسئلة المجتمع مباشرة',
-          body: 'أسئلة المجتمع تصل إلى الهاتف البرتقالي، ونحلها معًا في بث مباشر أينما كنا.',
+          title: 'أسئلة المجتمع بالفيديو',
+          body: 'أسئلة المجتمع تصل إلى الهاتف البرتقالي، ونجيب عنها في فيديوهات أينما كنا.',
           link: 'أرسل سؤالك',
           href: '#ask',
         },
@@ -159,7 +169,7 @@ export const LANDING: Record<Language, LandingCopy> = {
     },
     ask: {
       title: 'الهاتف البرتقالي بانتظارك',
-      lead: 'هل تواجهك مشكلة برمجية أو سؤال تقني أو قرار مهني؟ اكتب سؤالك هنا، وقد يجيب عنه محمد في البث المباشر القادم.',
+      lead: 'هل تواجهك مشكلة برمجية أو سؤال تقني أو قرار مهني؟ اكتب سؤالك هنا، وقد يجيب عنه محمد في أحد الفيديوهات القادمة.',
       label: 'سؤالك',
       placeholder: 'لماذا استعلام SQL عندي بطيء؟',
       whatsapp: 'أرسل عبر واتساب',

@@ -1,14 +1,10 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import type { Language } from '@/types';
 import { LANDING, SOCIAL_LINKS } from '@/data/landing';
 import { AskForm } from './AskForm';
+import { Emblem } from './Emblem';
+import { Navbar } from './Navbar';
 import s from './landing.module.css';
-
-const LANGUAGE_LINKS = [
-  { lang: 'en', label: 'EN', name: 'English' },
-  { lang: 'ar', label: 'عربي', name: 'عربي' },
-] as const;
 
 const BAR_TONE = { accent: '', spark: s.barSpark, hp: s.barHp };
 
@@ -30,34 +26,7 @@ export function LandingPage({ lang }: { lang: Language }) {
         {skip}
       </a>
 
-      <header className={`${s.bar} ${s.wrap}`}>
-        <div className={s.hud}>
-          <a className={s.brand} href="#main" aria-label="PetaByteMind">
-            <Sprite name="emblem-small" size={32} />
-            <span dir="ltr">PetaByteMind</span>
-          </a>
-          <nav className={s.links} aria-label={nav.label}>
-            <a href="#hub">{nav.hub}</a>
-            <a href="#ask">{nav.ask}</a>
-            <a href="#follow">{nav.follow}</a>
-          </nav>
-          <div className={s.lang} role="group" aria-label="Language / اللغة" data-testid="lang-toggle">
-            {LANGUAGE_LINKS.map((l) => (
-              <Link
-                key={l.lang}
-                href={`/${l.lang}`}
-                hrefLang={l.lang}
-                lang={l.lang}
-                scroll={false}
-                aria-label={l.name}
-                aria-current={l.lang === lang ? 'true' : undefined}
-              >
-                {l.label}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </header>
+      <Navbar lang={lang} copy={nav} />
 
       <main id="main">
         <section className={s.hero}>
@@ -71,7 +40,7 @@ export function LandingPage({ lang }: { lang: Language }) {
                 <a className={`${s.btn} ${s.go}`} href="#ask">
                   {hero.ask}
                 </a>
-                <a className={`${s.btn} ${s.alt}`} href="#hub">
+                <a className={`${s.btn} ${s.alt}`} href="#content">
                   {hero.explore}
                 </a>
               </div>
@@ -115,7 +84,7 @@ export function LandingPage({ lang }: { lang: Language }) {
           </div>
         </section>
 
-        <section className={s.hub} id="hub">
+        <section className={`${s.hub} scroll-mt-20`} id="content">
           <div className={s.wrap}>
             <header>
               <h2 className={s.big}>{hub.title}</h2>
@@ -140,7 +109,7 @@ export function LandingPage({ lang }: { lang: Language }) {
           </div>
         </section>
 
-        <section className={s.ask} id="ask">
+        <section className={`${s.ask} scroll-mt-20`} id="ask">
           <div className={s.wrap}>
             <div className={s.frame}>
               <Corners />
@@ -155,10 +124,10 @@ export function LandingPage({ lang }: { lang: Language }) {
         </section>
       </main>
 
-      <footer className={s.footer} id="follow">
+      <footer className={`${s.footer} scroll-mt-20`} id="follow">
         <div className={s.wrap}>
           <div className={s.id}>
-            <Sprite name="emblem-favicon" size={16} />
+            <Emblem size={24} />
             <bdi>© 2026 PetaByteMind</bdi>
           </div>
           <nav aria-label={social} data-testid="social-links">

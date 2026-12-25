@@ -17,11 +17,11 @@ export const SITE_META: Record<Language, PageMeta> = {
   en: {
     title: 'PetaByteMind | Where engineering meets infinite curiosity',
     description:
-      "PetaByteMind is Mohammed Falah's hub for tech knowledge, engineering projects and live answers to questions from the community.",
+      "PetaByteMind is Mohammed Falah's hub for tech knowledge, engineering projects and video answers to questions from the community.",
   },
   ar: {
     title: 'PetaByteMind | حيث تلتقي الهندسة بفضول لا حدود له',
-    description: 'PetaByteMind منصة محمد فلاح للمعرفة التقنية والمشاريع الهندسية والإجابة المباشرة عن أسئلة المجتمع.',
+    description: 'PetaByteMind منصة محمد فلاح للمعرفة التقنية والمشاريع الهندسية والإجابة عن أسئلة المجتمع بالفيديو.',
   },
 };
 

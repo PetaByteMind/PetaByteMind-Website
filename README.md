@@ -5,7 +5,7 @@
 # PetaByteMind
 
 > **"Where engineering meets infinite curiosity."**
-> Mohammed Falah's hub for tech knowledge, engineering projects and live community Q&A, in English and Arabic.
+> Mohammed Falah's hub for tech knowledge, engineering projects and community Q&A videos, in English and Arabic.
 
 | Route | Page |
 | :--- | :--- |
