@@ -1,7 +1,7 @@
 {
   "name": "petabytemind",
   "version": "1.1.0",
-  "description": "PetaByteMind \u2014 cinematic IDE & systems portfolio on Cloudflare Workers (Next.js + D1 + KV + Durable Objects).",
+  "description": "PetaByteMind \u2014 bilingual homepage and engineer dossier on Cloudflare Workers (Next.js + D1 + KV + Durable Objects).",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

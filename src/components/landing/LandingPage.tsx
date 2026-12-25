@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import Link from 'next/link';
 import type { Language } from '@/types';
 import { LANDING, SOCIAL_LINKS } from '@/data/landing';
 import { AskForm } from './AskForm';
@@ -79,6 +80,9 @@ export function LandingPage({ lang }: { lang: Language }) {
                   </div>
                 ))}
               </dl>
+              <Link className={`${s.btn} ${s.alt} ${s.dossier}`} href={`/${lang}/about`}>
+                {host.dossier}
+              </Link>
             </div>
           </div>
 

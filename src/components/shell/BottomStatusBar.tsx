@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { AudioVuMeter } from '@/components/hud/AudioVuMeter';
 import { Cpu, Gauge, Radio, Clock } from 'lucide-react';
 import { useClock } from '@/context/ClockContext';
 import { useLiveTelemetry } from '@/context/LiveTelemetryContext';
@@ -36,7 +35,12 @@ export function BottomStatusBar() {
   return (
     <footer className="w-full h-8 bg-panel border-t-2 border-edge px-3 flex items-center justify-between text-[11px] font-mono select-none z-30 shrink-0">
       <div className="flex items-center gap-4">
-        <AudioVuMeter />
+        <div className="flex items-center gap-1.5 text-muted">
+          <Radio className="w-3 h-3 text-accent" />
+          <span>
+            WS: <span className={link === 'live' ? 'text-success' : 'text-ink'}>{link.toUpperCase()}</span>
+          </span>
+        </div>
         <span className="text-muted hidden sm:inline">|</span>
         <div className="hidden sm:flex items-center gap-1.5 text-muted" data-testid="edge-rtt">
           <Gauge className="w-3 h-3 text-accent" />
@@ -48,28 +52,19 @@ export function BottomStatusBar() {
         </div>
       </div>
 
-      <div className="hidden md:flex items-center gap-4 text-muted">
-        <div className="flex items-center gap-1.5">
-          <Cpu className="w-3 h-3 text-accent" />
-          <span>
-            FPS: <span className="text-ink tabular-nums">{fps}</span>
-          </span>
-          {heapMb && (
-            <>
-              <span className="text-muted">/</span>
-              <span>
-                HEAP: <span className="text-ink tabular-nums">{heapMb} MB</span>
-              </span>
-            </>
-          )}
-        </div>
-        <span className="text-muted">|</span>
-        <div className="flex items-center gap-1.5">
-          <Radio className="w-3 h-3 text-accent" />
-          <span>
-            WS: <span className={link === 'live' ? 'text-success' : 'text-muted'}>{link.toUpperCase()}</span>
-          </span>
-        </div>
+      <div className="hidden md:flex items-center gap-1.5 text-muted">
+        <Cpu className="w-3 h-3 text-accent" />
+        <span>
+          FPS: <span className="text-ink tabular-nums">{fps}</span>
+        </span>
+        {heapMb && (
+          <>
+            <span className="text-muted">/</span>
+            <span>
+              HEAP: <span className="text-ink tabular-nums">{heapMb} MB</span>
+            </span>
+          </>
+        )}
       </div>
 
       <div className="flex items-center gap-3 text-muted">

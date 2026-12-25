@@ -14,9 +14,9 @@ export async function notifyIntake(webhookUrl: string | undefined, n: IntakeNoti
   if (!webhookUrl) return;
 
   const lines = [
-    `*New intake #${n.id}* — <https://github.com/${n.handle}|@${n.handle}>`,
-    `• Discipline: \`${n.discipline}\``,
-    `• Corridor: \`${n.corridor}\``,
+    `*New request #${n.id}* — \`@${n.handle}\``,
+    `• About: \`${n.discipline}\``,
+    `• Region: \`${n.corridor}\``,
     `• Origin: \`${n.country ?? 'unknown'}\``,
     `• Contact: ${n.email}`,
     `Approve: \`wrangler d1 execute petabytemind --remote --command "UPDATE intake_requests SET status='approved' WHERE id=${n.id}"\``,

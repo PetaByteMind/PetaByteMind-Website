@@ -2,14 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { renderedFonts } from './fonts';
 
 const LANGS = [
-  { lang: 'en', dir: 'ltr', title: 'Where engineering meets infinite curiosity', ask: 'The orange phone is on', host: 'Mohammed Falah', video: 'Mohammed could answer it in an upcoming video.', menu: 'PetaByteMind menu', links: ['Hub', 'Ask', 'Follow'], top: 'Back to top', empty: 'Write your question first, then press send.', profiles: ['LinkedIn', 'GitHub', 'YouTube', 'Instagram', 'TikTok', 'X', 'Facebook', 'WhatsApp'] },
-  { lang: 'ar', dir: 'rtl', title: 'حيث تلتقي الهندسة بفضول لا حدود له', ask: 'الهاتف البرتقالي بانتظارك', host: 'محمد فلاح', video: 'وقد يجيب عنه محمد في أحد الفيديوهات القادمة.', menu: 'قائمة PetaByteMind', links: ['المحتوى', 'اسأل', 'تابعنا'], top: 'العودة إلى الأعلى', empty: 'اكتب سؤالك أولًا، ثم اضغط إرسال.', profiles: ['لينكدإن', 'جيت هاب', 'يوتيوب', 'إنستغرام', 'تيك توك', 'X', 'فيسبوك', 'واتساب'] },
+  { lang: 'en', dir: 'ltr', title: 'Where engineering meets infinite curiosity', ask: 'The orange phone is on', host: 'Mohammed Falah', video: 'Mohammed could answer it in an upcoming video.', menu: 'PetaByteMind menu', links: ['Hub', 'Ask', 'Follow', 'About'], dossier: 'Open Engineer Dossier', top: 'Back to top', empty: 'Write your question first, then press send.', profiles: ['LinkedIn', 'GitHub', 'YouTube', 'Instagram', 'TikTok', 'X', 'Facebook', 'WhatsApp'] },
+  { lang: 'ar', dir: 'rtl', title: 'حيث تلتقي الهندسة بفضول لا حدود له', ask: 'الهاتف البرتقالي بانتظارك', host: 'محمد فلاح', video: 'وقد يجيب عنه محمد في أحد الفيديوهات القادمة.', menu: 'قائمة PetaByteMind', links: ['المحتوى', 'اسأل', 'تابعنا', 'من أنا'], dossier: 'ملف المهندس التفاعلي', top: 'العودة إلى الأعلى', empty: 'اكتب سؤالك أولًا، ثم اضغط إرسال.', profiles: ['لينكدإن', 'جيت هاب', 'يوتيوب', 'إنستغرام', 'تيك توك', 'X', 'فيسبوك', 'واتساب'] },
 ] as const;
 
 const VIEWPORTS = [
   { name: 'small mobile', width: 360, height: 780 },
   { name: 'mobile', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },
+  { name: 'large tablet', width: 901, height: 1024 },
   { name: 'small desktop', width: 1101, height: 800 },
   { name: 'desktop', width: 1440, height: 900 },
 ] as const;
@@ -41,7 +42,7 @@ async function overflowing(page: Page) {
   });
 }
 
-for (const { lang, dir, title, ask, host, video, menu, links, top, empty, profiles } of LANGS) {
+for (const { lang, dir, title, ask, host, video, menu, links, dossier, top, empty, profiles } of LANGS) {
   test.describe(`homepage /${lang}`, () => {
     test('is server-rendered in the right language and direction', async ({ request }) => {
       const html = await (await request.get(`/${lang}`)).text();
@@ -157,6 +158,26 @@ for (const { lang, dir, title, ask, host, video, menu, links, top, empty, profil
       const x = page.locator('#ask a[href^="https://x.com/intent/post?"]');
       await expect.poll(async () => new URL((await wa.getAttribute('href'))!).searchParams.get('text')).toContain(question);
       await expect.poll(async () => new URL((await x.getAttribute('href'))!).searchParams.get('text')).toBe(`@PetaByteMind ${question}`);
+    });
+
+    test('the profile card, navbar and floating menu all open the dossier', async ({ page }) => {
+      const card = page.locator('main').getByRole('link', { name: dossier });
+      const bar = page.getByTestId('navbar').getByRole('link', { name: links[3], exact: true });
+      const menuLink = page.locator('#brain-menu').getByRole('link', { name: links[3], exact: true });
+      for (const width of [390, 1280]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const link of [card, bar, menuLink]) {
+          await page.goto(`/${lang}`);
+          if (link === menuLink) {
+            await page.goto(`/${lang}#ask`);
+            await page.getByRole('button', { name: menu }).click();
+          }
+          await expect(link).toHaveAttribute('href', `/${lang}/about`);
+          await link.click();
+          await expect(page).toHaveURL(new RegExp(`/${lang}/about$`));
+          await expect(page.getByRole('heading', { level: 1, name: host })).toBeVisible();
+        }
+      }
     });
 
     test('promises videos, never a live stream', async ({ page }) => {
@@ -329,7 +350,7 @@ test('navbar links jump to their sections', async ({ page }) => {
   }
 });
 
-test('homepage does not open the IDE live connections', async ({ page }) => {
+test('homepage does not open the dossier live connections', async ({ page }) => {
   const calls: string[] = [];
   page.on('websocket', (ws) => calls.push(ws.url()));
   page.on('request', (r) => /\/api\/(github|presence)/.test(r.url()) && calls.push(r.url()));

@@ -25,20 +25,20 @@ export const SITE_META: Record<Language, PageMeta> = {
   },
 };
 
-export const IDE_META: Record<Language, PageMeta> = {
+export const ABOUT_META: Record<Language, PageMeta> = {
   en: {
-    title: 'PetaByteMind // Cinematic IDE & Systems Portfolio',
+    title: 'Mohammed Falah | Engineer Dossier | PetaByteMind',
     description:
-      'Systems architecture studies, annotated kernel-level code, live edge telemetry, and a MENA ↔ North America engineering network — presented as a cinematic IDE.',
+      'Meet Mohammed Falah, Computer Engineering student, full-stack developer and founder of PetaByteMind: interactive skill map, engineering projects, CV and collaboration requests.',
   },
   ar: {
-    title: 'PetaByteMind // بيئة تطوير سينمائية ومحفظة هندسة النظم',
+    title: 'محمد فلاح | ملف المهندس التفاعلي | PetaByteMind',
     description:
-      'دراسات معمارية للنظم، شفرات برمجية موثقة على مستوى النواة، قياسات حية من الحافة، وشبكة هندسية تربط الشرق الأوسط وشمال أفريقيا بأمريكا الشمالية.',
+      'تعرّف على محمد فلاح، طالب هندسة الحاسوب ومطور الويب المتكامل ومؤسس PetaByteMind: خريطة مهارات تفاعلية ومشاريع هندسية وسيرة ذاتية وطلبات التعاون.',
   },
 };
 
-/** Title, canonical/hreflang links and share cards for one page. `path` is what follows the language, e.g. `/ide`. */
+/** Title, canonical/hreflang links and share cards for one page. `path` is what follows the language, e.g. `/about`. */
 export function pageMetadata(lang: Language, { title, description }: PageMeta, path = ''): Metadata {
   const image = { url: '/brand/og.png', width: 1200, height: 630, alt: 'PetaByteMind circuit-brain emblem' };
   return {

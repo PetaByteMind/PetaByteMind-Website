@@ -1,33 +1,32 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import { useDirection } from '@/context/DirectionContext';
-import {
-  Search,
-  Terminal,
-  Database,
-  FileText,
-  Globe,
-  Languages,
-  Sliders,
-  Cpu,
-  CornerDownLeft,
-  X,
-} from 'lucide-react';
+import { SKILLS } from '@/data/about';
+import { TABS } from './CommandRail';
+import { Search, Home, Phone, Languages, Cpu, CornerDownLeft, X, type LucideIcon } from 'lucide-react';
+
+interface CommandItem {
+  id: string;
+  group: 'tab' | 'skill' | 'site' | 'language';
+  label: string;
+  hint: string;
+  /** Extra words to match, such as the other language's name for it. */
+  keywords?: string;
+  icon: LucideIcon;
+  run: () => void;
+}
 
 export function CommandPalette() {
-  const {
-    commandPaletteOpen,
-    setCommandPaletteOpen,
-    setActiveWorkspace,
-    setComplexityFilter,
-  } = useWorkspace();
-
-  const { setLanguage } = useDirection();
+  const { commandPaletteOpen, setCommandPaletteOpen, setActiveWorkspace, openSkill } = useWorkspace();
+  const { language, setLanguage, copy } = useDirection();
+  const router = useRouter();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const t = copy.palette;
 
   // Fresh state per open comes from the parent remounting this component; only focus is imperative.
   useEffect(() => {
@@ -36,246 +35,151 @@ export function CommandPalette() {
 
   if (!commandPaletteOpen) return null;
 
-  interface CommandItem {
-    id: string;
-    category: 'WORKSPACE' | 'COMPLEXITY' | 'SYSTEM';
-    label: string;
-    sublabel: string;
-    icon: React.ReactNode;
-    action: () => void;
-  }
-
+  const other = language === 'en' ? 'ar' : 'en';
   const items: CommandItem[] = [
-    // Workspaces
+    ...TABS.map(
+      ({ id, icon }): CommandItem => ({
+        id: `tab-${id}`,
+        group: 'tab',
+        label: `${copy.nav[id].code}: ${copy.nav[id].label}`,
+        hint: t.tabs[id],
+        icon,
+        run: () => setActiveWorkspace(id),
+      }),
+    ),
+    ...SKILLS.map(
+      (skill): CommandItem => ({
+        id: `skill-${skill.id}`,
+        group: 'skill',
+        label: `${skill.title[language]} (${skill.code})`,
+        hint: t.skillHint,
+        keywords: [skill.title.en, skill.title.ar, ...skill.tools.map((tool) => (typeof tool === 'string' ? tool : `${tool.en} ${tool.ar}`))].join(' '),
+        icon: Cpu,
+        run: () => openSkill(skill.id),
+      }),
+    ),
     {
-      id: 'ws-cmd',
-      category: 'WORKSPACE',
-      label: 'Switch to 01. The Command Center',
-      sublabel: 'Hero 16:9 Viewport & Interactive System Topology',
-      icon: <Terminal className="w-4 h-4 text-accent-soft" />,
-      action: () => {
-        setActiveWorkspace('cmd');
-        setCommandPaletteOpen(false);
-      },
+      id: 'site-home',
+      group: 'site',
+      ...t.home,
+      icon: Home,
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload, like HomeLink
+      run: () => window.location.assign(`/${language}`),
     },
+    { id: 'site-ask', group: 'site', ...t.ask, icon: Phone, run: () => router.push(`/${language}#ask`) },
     {
-      id: 'ws-vault',
-      category: 'WORKSPACE',
-      label: 'Switch to 02. The Knowledge Vault',
-      sublabel: 'Companion essays, kernel snapshots & architecture schematics',
-      icon: <Database className="w-4 h-4 text-accent-soft" />,
-      action: () => {
-        setActiveWorkspace('vault');
-        setCommandPaletteOpen(false);
-      },
-    },
-    {
-      id: 'ws-dossier',
-      category: 'WORKSPACE',
-      label: 'Switch to 03. Systems Blueprints',
-      sublabel: 'Architecture studies, design targets & 5G network slicing roadmap',
-      icon: <FileText className="w-4 h-4 text-accent-soft" />,
-      action: () => {
-        setActiveWorkspace('dossier');
-        setCommandPaletteOpen(false);
-      },
-    },
-    {
-      id: 'ws-network',
-      category: 'WORKSPACE',
-      label: 'Switch to 04. The Global Network',
-      sublabel: 'Slack intake, live edge presence & MENA <-> North America bridge',
-      icon: <Globe className="w-4 h-4 text-accent-soft" />,
-      action: () => {
-        setActiveWorkspace('network');
-        setCommandPaletteOpen(false);
-      },
-    },
-
-    // Complexity Jumps
-    {
-      id: 'cx-vibe',
-      category: 'COMPLEXITY',
-      label: 'Complexity: 01 // Vibe-Coding Primer',
-      sublabel: 'Speculative multi-turn AST synthesis with Tree-sitter',
-      icon: <Sliders className="w-4 h-4 text-muted" />,
-      action: () => {
-        setActiveWorkspace('vault');
-        setComplexityFilter('vibe_primer');
-        setCommandPaletteOpen(false);
-      },
-    },
-    {
-      id: 'cx-fullstack',
-      category: 'COMPLEXITY',
-      label: 'Complexity: 02 // Full-Stack Architecture',
-      sublabel: 'QUIC multiplexing & flow-controlled telemetry streams',
-      icon: <Sliders className="w-4 h-4 text-muted" />,
-      action: () => {
-        setActiveWorkspace('vault');
-        setComplexityFilter('fullstack_arch');
-        setCommandPaletteOpen(false);
-      },
-    },
-    {
-      id: 'cx-systems',
-      category: 'COMPLEXITY',
-      label: 'Complexity: 03 // Systems Design',
-      sublabel: 'Lock-free raft ring buffers and memory-mapped logs',
-      icon: <Cpu className="w-4 h-4 text-muted" />,
-      action: () => {
-        setActiveWorkspace('vault');
-        setComplexityFilter('systems_design');
-        setCommandPaletteOpen(false);
-      },
-    },
-    {
-      id: 'cx-silicon',
-      category: 'COMPLEXITY',
-      label: 'Complexity: 04 // Silicon Limits',
-      sublabel: 'io_uring fixed buffers and direct bare-metal hardware hooks',
-      icon: <Cpu className="w-4 h-4 text-muted" />,
-      action: () => {
-        setActiveWorkspace('vault');
-        setComplexityFilter('silicon_limits');
-        setCommandPaletteOpen(false);
-      },
-    },
-
-    // System Language switches
-    {
-      id: 'sys-lang-en',
-      category: 'SYSTEM',
-      label: 'Set Direction: English (LTR // Left-to-Right)',
-      sublabel: 'Mirror layout to standard Western IDE orientation',
-      icon: <Languages className="w-4 h-4 text-ink" />,
-      action: () => {
-        setLanguage('en');
-        setCommandPaletteOpen(false);
-      },
-    },
-    {
-      id: 'sys-lang-ar',
-      category: 'SYSTEM',
-      label: 'Set Direction: Arabic (RTL // اليمين إلى اليسار)',
-      sublabel: 'عكس تخطيط الواجهة مع الإبقاء على المصطلحات الهندسية',
-      icon: <Languages className="w-4 h-4 text-accent-soft" />,
-      action: () => {
-        setLanguage('ar');
-        setCommandPaletteOpen(false);
-      },
+      id: 'language',
+      group: 'language',
+      label: other === 'ar' ? t.arabic : t.english,
+      hint: t.languageHint,
+      keywords: 'arabic english عربي إنجليزي',
+      icon: Languages,
+      run: () => setLanguage(other),
     },
   ];
 
-  const filteredItems = items.filter((item) => {
-    const q = query.toLowerCase().trim();
-    if (!q) return true;
-    return (
-      item.label.toLowerCase().includes(q) ||
-      item.sublabel.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q)
-    );
-  });
+  const q = query.toLowerCase().trim();
+  const matches = items.filter((item) => `${item.label} ${item.hint} ${t.groups[item.group]} ${item.keywords ?? ''}`.toLowerCase().includes(q));
+
+  const run = (item: CommandItem | undefined) => {
+    if (!item) return;
+    setCommandPaletteOpen(false);
+    item.run();
+  };
+
+  const move = (step: number) => {
+    if (!matches.length) return;
+    const next = (selectedIndex + step + matches.length) % matches.length;
+    setSelectedIndex(next);
+    document.getElementById(`command-${matches[next].id}`)?.scrollIntoView({ block: 'nearest' });
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev + 1) % filteredItems.length);
-    } else if (e.key === 'ArrowUp') {
+      move(e.key === 'ArrowDown' ? 1 : -1);
+    } else if (e.key === 'Enter' && e.target === inputRef.current) {
       e.preventDefault();
-      setSelectedIndex((prev) => (prev - 1 + filteredItems.length) % filteredItems.length);
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (filteredItems[selectedIndex]) {
-        filteredItems[selectedIndex].action();
-      }
-    } else if (e.key === 'Escape') {
-      setCommandPaletteOpen(false);
+      run(matches[selectedIndex]);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-well/90 px-3">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[max(1rem,env(safe-area-inset-top))] md:pt-20 bg-well/90 px-3"
+      onPointerDown={(e) => e.target === e.currentTarget && setCommandPaletteOpen(false)}
+    >
       <div
-        className="w-full max-w-xl bg-panel border-2 border-accent shadow-pixel overflow-hidden text-sm select-none"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.title}
+        className="w-full max-w-xl bg-panel border-2 border-accent shadow-pixel overflow-hidden text-sm"
         onKeyDown={handleKeyDown}
+        data-testid="command-palette"
       >
-        {/* Top Input Header */}
-        <div className="flex items-center gap-2 px-3 py-3 border-b border-edge bg-ground">
+        <div className="flex items-center gap-2 ps-3 border-b border-edge bg-ground">
           <Search className="w-4 h-4 text-accent shrink-0" />
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-list"
+            aria-activedescendant={matches[selectedIndex] && `command-${matches[selectedIndex].id}`}
+            aria-label={t.placeholder}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Type a command or filter (e.g. 'vault', 'systems', 'arabic')..."
-            className="w-full bg-transparent border-none text-ink placeholder:text-muted text-sm"
+            placeholder={t.placeholder}
+            className="w-full min-w-0 min-h-12 bg-transparent border-none text-base md:text-sm text-ink placeholder:text-muted focus-visible:outline-none"
           />
           <button
+            type="button"
             onClick={() => setCommandPaletteOpen(false)}
-            aria-label="Close command palette"
-            className="text-muted hover:text-ink p-1"
+            aria-label={t.close}
+            className="grid size-11 shrink-0 place-items-center text-muted hover:text-ink"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Results List */}
-        <div className="max-h-80 overflow-y-auto divide-y divide-edge">
-          {filteredItems.length === 0 ? (
-            <div className="p-4 text-center text-muted text-xs">
-              NO MATCHING COMMANDS IN DISPATCH BUS
-            </div>
-          ) : (
-            filteredItems.map((item, idx) => {
-              const isSelected = idx === selectedIndex;
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => item.action()}
-                  onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`relative flex items-center justify-between px-4 py-2.5 cursor-pointer transition-colors ${
-                    isSelected ? 'bg-panel-high text-ink' : 'text-muted'
-                  }`}
-                >
-                  {isSelected && <span className="absolute inset-y-0 start-0 w-1 bg-action" />}
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="shrink-0">{item.icon}</span>
-                    <div className="flex flex-col min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-ink truncate">
-                          {item.label}
-                        </span>
-                        <span className="font-mono text-[10px] px-1 bg-ground border border-edge text-accent-soft shrink-0">
-                          {item.category}
-                        </span>
-                      </div>
-                      <span className="text-xs text-muted truncate">
-                        {item.sublabel}
-                      </span>
-                    </div>
-                  </div>
-
-                  {isSelected && (
-                    <CornerDownLeft className="w-3.5 h-3.5 text-accent-soft shrink-0 ms-2" />
-                  )}
+        <div id="command-list" role="listbox" aria-label={t.title} className="max-h-[50dvh] md:max-h-96 overflow-y-auto divide-y divide-edge">
+          {matches.length === 0 && <p className="p-4 text-center text-muted">{t.empty}</p>}
+          {matches.map((item, idx) => {
+            const isSelected = idx === selectedIndex;
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.id}
+                id={`command-${item.id}`}
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => run(item)}
+                // Only a pointer that really moved: the list redraws under a resting one, which would steal the keyboard's choice.
+                onPointerMove={(e) => (e.movementX || e.movementY) && setSelectedIndex(idx)}
+                className={`relative flex items-center gap-3 px-4 py-2.5 cursor-pointer select-none ${isSelected ? 'bg-panel-high text-ink' : 'text-muted'}`}
+              >
+                {isSelected && <span className="absolute inset-y-0 start-0 w-1 bg-action" />}
+                <Icon className="w-4 h-4 text-accent-soft" />
+                <div className="flex flex-1 flex-col min-w-0">
+                  <span className="font-medium text-ink truncate">
+                    <bdi>{item.label}</bdi>
+                  </span>
+                  <span className="text-xs leading-5 truncate">{item.hint}</span>
                 </div>
-              );
-            })
-          )}
+                <span className="hidden sm:inline text-[11px] px-1.5 bg-ground border border-edge text-accent-soft shrink-0">{t.groups[item.group]}</span>
+                {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-accent-soft" />}
+              </div>
+            );
+          })}
         </div>
 
-        {/* Bottom Status Help */}
-        <div className="px-3 py-2 bg-ground border-t border-edge flex items-center justify-between gap-3 font-mono text-[11px] text-muted">
-          <div className="flex items-center gap-3">
-            <span>↑↓ NAVIGATE</span>
-            <span>ENTER SELECT</span>
-            <span>ESC CLOSE</span>
-          </div>
-          <span className="text-accent-soft">PETABYTE COMMAND DISPATCH</span>
+        <div className="hidden px-3 py-2 bg-ground border-t border-edge md:flex items-center gap-4 text-[11px] text-muted" aria-hidden="true">
+          {t.hints.map((hint) => (
+            <span key={hint}>{hint}</span>
+          ))}
         </div>
       </div>
     </div>

@@ -3,83 +3,40 @@ export type WorkspaceId = 'cmd' | 'vault' | 'dossier' | 'network';
 export type Language = 'en' | 'ar';
 export type Direction = 'ltr' | 'rtl';
 
-export type SystemPillarId = 
-  | 'systems_philosophy'
-  | 'fullstack_architecture'
-  | 'vibe_coding'
-  | 'hardware_mechanics';
+/** Text that is either the same in both languages, such as a product name, or translated. */
+export type Localized = string | Record<Language, string>;
 
-export interface PillarNode {
-  id: SystemPillarId;
+export type SkillId = 'frontend' | 'backend' | 'systems' | 'ai' | 'media';
+export type ProjectId = 'platform' | 'private-5g' | 'dog-retrieval' | 'control-research';
+
+export interface SkillNode {
+  id: SkillId;
   index: string;
-  label: string;
-  labelAr: string;
-  tagline: string;
-  taglineAr: string;
-  coordinates: { x: number; y: number };
-  complexityScore: string;
-  primaryStack: string[];
-  latencyBenchmark: string;
-  targetAudience: string;
-  artifactSlug: string;
-  description: string;
-  descriptionAr: string;
-  connectedTo: SystemPillarId[];
-}
-
-export type ComplexityLevel = 
-  | 'all'
-  | 'vibe_primer'
-  | 'fullstack_arch'
-  | 'systems_design'
-  | 'silicon_limits';
-
-export interface VaultSnippet {
-  id: string;
-  timestamp: string;
-  file: string;
-  title: string;
-  titleAr: string;
-  complexity: ComplexityLevel;
-  language: string;
+  /** Latin code name, the same in both languages. */
   code: string;
-  takeaway: string;
-  takeawayAr: string;
+  title: Record<Language, string>;
+  summary: Record<Language, string>;
+  tools: readonly Localized[];
+  /** Neighbours on the map. List each pair on both nodes. */
+  linkedTo: readonly SkillId[];
+  /** Projects that use this skill. */
+  projects: readonly ProjectId[];
+  /** Centre of the node on the wide map, in percent from the reading start and the top. */
+  position: { x: number; y: number };
 }
 
-export interface DossierBenchmark {
-  metric: string;
-  metricAr: string;
-  baseline: string;
-  petabyteResult: string;
-  delta: string;
-}
+export type ProjectStatus = 'live' | 'progress' | 'code' | 'research';
 
-export interface DossierCaseStudy {
-  id: string;
+export interface Project {
+  id: ProjectId;
   index: string;
-  title: string;
-  titleAr: string;
-  targetCommittee: string;
-  leadResearchArea: string;
-  problemStatement: string;
-  problemStatementAr: string;
-  systemSolution: string;
-  systemSolutionAr: string;
-  benchmarks: DossierBenchmark[];
-  architectureDiagramType: string;
-  status: 'DESIGN_STUDY' | 'MEASURED';
-}
-
-export interface RoadmapItem {
-  id: string;
-  kind: string;
-  status: 'PLANNED' | 'IN_PROGRESS' | 'COMPLETE';
-  title: string;
-  titleAr: string;
-  summary: string;
-  summaryAr: string;
-  deliverables: string[];
-  deliverablesAr: string[];
-  resultsStatus: 'PENDING' | 'PUBLISHED';
+  status: ProjectStatus;
+  kind: Record<Language, string>;
+  title: Record<Language, string>;
+  summary: Record<Language, string>;
+  points: Record<Language, readonly string[]>;
+  stack: readonly Localized[];
+  /** Hardware and software shares, in percent. */
+  split?: { hardware: number; software: number };
+  repoUrl?: string;
 }

@@ -54,7 +54,7 @@ export function Navbar({ lang, copy }: Props) {
             </span>
           </HomeLink>
           <nav className={s.links} aria-label={copy.label}>
-            <SectionLinks copy={copy} />
+            <SiteLinks lang={lang} copy={copy} />
           </nav>
           <LanguageToggle lang={lang} />
         </div>
@@ -120,7 +120,7 @@ function FloatingHud({ lang, copy }: Props) {
           <Emblem size={24} /> {copy.home}
         </HomeLink>
         <nav aria-label={copy.label} onClick={() => setOpen(false)}>
-          <SectionLinks copy={copy} />
+          <SiteLinks lang={lang} copy={copy} />
         </nav>
         <button type="button" className={s.top} onClick={backToTop}>
           <span aria-hidden="true">▲</span> {copy.top}
@@ -131,12 +131,13 @@ function FloatingHud({ lang, copy }: Props) {
   );
 }
 
-function SectionLinks({ copy }: { copy: NavCopy }) {
+function SiteLinks({ lang, copy }: Props) {
   return (
     <>
       <a href="#content">{copy.content}</a>
       <a href="#ask">{copy.ask}</a>
       <a href="#follow">{copy.follow}</a>
+      <Link href={`/${lang}/about`}>{copy.about}</Link>
     </>
   );
 }

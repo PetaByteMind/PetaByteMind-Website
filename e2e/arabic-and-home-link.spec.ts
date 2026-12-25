@@ -11,7 +11,7 @@ interface FontFile {
 }
 const openFont: (file: Buffer) => FontFile = fontkit.default;
 
-for (const path of ['/ar', '/ar/ide', '/en']) {
+for (const path of ['/ar', '/ar/about', '/en']) {
   // Chrome joins Arabic even when a font's joining rules leave the Arabic script out. Safari does not, so check the files.
   test(`${path}: every font that draws Arabic can join it in Safari`, async ({ page }) => {
     const files: Array<Promise<Buffer>> = [];
@@ -61,7 +61,7 @@ for (const { lang, home } of [
     await expect(first).toHaveAccessibleName(home);
     await expectFreshHome(page, first, lang);
 
-    await page.goto(`/${lang}/ide`);
+    await page.goto(`/${lang}/about`);
     await expectFreshHome(page, page.getByRole('link', { name: home }), lang);
   });
 

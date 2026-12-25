@@ -3,7 +3,7 @@ import { LANGUAGES, SITE_URL } from '@/lib/i18n';
 
 const PAGES = [
   { path: '', priority: 1 },
-  { path: '/ide', priority: 0.5 },
+  { path: '/about', priority: 0.8 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

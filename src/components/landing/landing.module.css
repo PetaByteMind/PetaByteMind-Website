@@ -525,6 +525,12 @@
   }
 }
 
+/* Sits under the stat panel, edge to edge with it */
+.dossier {
+  display: flex;
+  margin: 28px 4px 0;
+}
+
 /* Hub */
 .hub {
   padding-block: 72px 80px;
@@ -797,6 +803,16 @@
   }
 }
 
+@media (max-width: 900px) {
+  .links {
+    gap: 0;
+  }
+
+  .links a {
+    padding-inline: 8px;
+  }
+}
+
 @media (max-width: 760px) {
   .wordmark {
     display: none;
@@ -804,14 +820,6 @@
 
   .hud {
     gap: 8px;
-    padding-inline: 8px;
-  }
-
-  .links {
-    gap: 0;
-  }
-
-  .links a {
     padding-inline: 8px;
   }
 }
@@ -825,6 +833,11 @@
 }
 
 @media (max-width: 560px) {
+  /* Four links do not fit beside the emblem. This one only scrolls to the footer, and stays in the floating menu. */
+  .links a[href='#follow'] {
+    display: none;
+  }
+
   .wrap {
     padding-inline: 16px;
   }

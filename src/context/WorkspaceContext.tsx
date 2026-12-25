@@ -1,7 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { WorkspaceId, SystemPillarId, ComplexityLevel } from '@/types';
+import type { InquiryType } from '@/lib/contracts';
+import type { ProjectId, SkillId, WorkspaceId } from '@/types';
 
 interface WorkspaceContextValue {
   activeWorkspace: WorkspaceId;
@@ -9,25 +10,31 @@ interface WorkspaceContextValue {
   commandPaletteOpen: boolean;
   setCommandPaletteOpen: (open: boolean) => void;
   toggleCommandPalette: () => void;
-  activePillarNode: SystemPillarId;
-  setActivePillarNode: (node: SystemPillarId) => void;
-  complexityFilter: ComplexityLevel;
-  setComplexityFilter: (filter: ComplexityLevel) => void;
-  isPlayingPreview: boolean;
-  setIsPlayingPreview: (playing: boolean) => void;
+  activeSkill: SkillId;
+  setActiveSkill: (id: SkillId) => void;
+  /** Shows a skill on the map, from any tab. */
+  openSkill: (id: SkillId) => void;
+  /** The project card the vault scrolls to when it opens. */
+  focusedProject: ProjectId | null;
+  openProject: (id: ProjectId) => void;
+  /** What the request form is about. */
+  inquiry: InquiryType;
+  setInquiry: (type: InquiryType) => void;
+  openRequest: (type: InquiryType) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
-  const [activeWorkspace, setActiveWorkspace] = useState<WorkspaceId>('cmd');
+  const [activeWorkspace, setWorkspace] = useState<WorkspaceId>('cmd');
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
-  const [activePillarNode, setActivePillarNode] = useState<SystemPillarId>('systems_philosophy');
-  const [complexityFilter, setComplexityFilter] = useState<ComplexityLevel>('all');
-  const [isPlayingPreview, setIsPlayingPreview] = useState(false);
+  const [activeSkill, setActiveSkill] = useState<SkillId>('frontend');
+  const [focusedProject, setFocusedProject] = useState<ProjectId | null>(null);
+  const [inquiry, setInquiry] = useState<InquiryType>('collaboration');
 
-  const toggleCommandPalette = () => {
-    setCommandPaletteOpen((prev) => !prev);
+  const setActiveWorkspace = (id: WorkspaceId) => {
+    setFocusedProject(null);
+    setWorkspace(id);
   };
 
   // Keyboard shortcut listener for Cmd+K / Ctrl+K
@@ -53,13 +60,24 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         setActiveWorkspace,
         commandPaletteOpen,
         setCommandPaletteOpen,
-        toggleCommandPalette,
-        activePillarNode,
-        setActivePillarNode,
-        complexityFilter,
-        setComplexityFilter,
-        isPlayingPreview,
-        setIsPlayingPreview,
+        toggleCommandPalette: () => setCommandPaletteOpen((prev) => !prev),
+        activeSkill,
+        setActiveSkill,
+        openSkill: (id) => {
+          setActiveSkill(id);
+          setActiveWorkspace('cmd');
+        },
+        focusedProject,
+        openProject: (id) => {
+          setWorkspace('vault');
+          setFocusedProject(id);
+        },
+        inquiry,
+        setInquiry,
+        openRequest: (type) => {
+          setInquiry(type);
+          setActiveWorkspace('network');
+        },
       }}
     >
       {children}
