@@ -9,6 +9,7 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ['arabic', 'latin'],
   variable: '--font-plex-arabic',
 });
-const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
+// Only the IDE sets code, so the homepage does not preload it.
+const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', preload: false });
 
 export const fontVariables = [pressStart, silkscreen, handjet, plexArabic, jetbrains].map((f) => f.variable).join(' ');

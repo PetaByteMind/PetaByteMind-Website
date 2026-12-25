@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import '../globals.css';
 import { fontVariables } from '../fonts';
-import { Providers } from '../providers';
+import { WebVitalsReporter } from '@/components/system/WebVitalsReporter';
 import { THEME_COLOR } from '@/lib/brand';
-import { LANGUAGES, SITE_META, SITE_URL, isLanguage } from '@/lib/i18n';
+import { LANGUAGES, SITE_META, SITE_URL, isLanguage, pageMetadata } from '@/lib/i18n';
 
 export const dynamicParams = false;
 
@@ -23,27 +23,19 @@ export const viewport: Viewport = {
 export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Promise<Metadata> {
   const { lang } = await params;
   if (!isLanguage(lang)) return {};
-  const meta = SITE_META[lang];
   return {
     metadataBase: new URL(SITE_URL),
-    title: meta.title,
-    description: meta.description,
-    icons: { icon: '/brand/icon-48.png', apple: '/brand/icon-192.png' },
-    alternates: {
-      canonical: `/${lang}`,
-      languages: { en: '/en', ar: '/ar', 'x-default': '/en' },
+    applicationName: 'PetaByteMind',
+    // src/app/favicon.ico (32 and 48px) is linked by Next automatically.
+    icons: {
+      icon: [
+        { url: '/brand/icon-48.png', sizes: '48x48', type: 'image/png' },
+        { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { url: '/brand/icon-512.png', sizes: '512x512', type: 'image/png' },
+      ],
+      apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
-    openGraph: {
-      type: 'website',
-      url: `/${lang}`,
-      siteName: 'PetaByteMind',
-      title: meta.title,
-      description: meta.description,
-      locale: lang === 'ar' ? 'ar_IQ' : 'en_US',
-      alternateLocale: lang === 'ar' ? ['en_US'] : ['ar_IQ'],
-      images: [{ url: '/brand/og.png', width: 1200, height: 630, alt: 'PetaByteMind' }],
-    },
-    twitter: { card: 'summary_large_image', title: meta.title, description: meta.description, images: ['/brand/og.png'] },
+    ...pageMetadata(lang, SITE_META[lang]),
   };
 }
 
@@ -54,7 +46,8 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={fontVariables}>
       <body className="bg-ground text-ink font-sans antialiased selection:bg-accent selection:text-ground">
-        <Providers language={lang}>{children}</Providers>
+        <WebVitalsReporter />
+        {children}
       </body>
     </html>
   );

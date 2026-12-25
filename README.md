@@ -2,7 +2,21 @@
   <img src="./public/assets/hud-banner.svg" alt="PetaByteMind Cinematic IDE HUD Banner" width="100%" />
 </div>
 
-# PetaByteMind // The Cinematic IDE & Systems Portfolio
+# PetaByteMind
+
+> **"Where engineering meets infinite curiosity."**
+> Mohammed Falah's hub for tech knowledge, engineering projects and live community Q&A, in English and Arabic.
+
+| Route | Page |
+| :--- | :--- |
+| `/en`, `/ar` | 32-bit RPG homepage (`src/components/landing`, text in `src/data/landing.ts`) |
+| `/en/ide`, `/ar/ide` | The Cinematic IDE described below |
+
+`/` redirects to `/ar` for Arabic browsers and to `/en` for everyone else.
+
+---
+
+# The Cinematic IDE & Systems Portfolio
 
 > **"The Engineer as a Filmmaker."**  
 > A dark-mode, cinematic Integrated Development Environment (IDE) merged with a non-linear video editor (DaVinci Resolve meets Linear and Bloomberg Terminal).
@@ -47,10 +61,14 @@ Colours are defined once, as CSS variables in `src/app/globals.css`, and used th
 | `accent-soft` | `#6CC4EE` | Small accent text, hover |
 | `action` | `#FF7A29` | Calls to action, HUD corners |
 | `spark` | `#FFD23F` | Badges, values, focus ring |
+| `frame` | `#062D50` | Homepage panel outlines; text on accent, action and spark |
+| `shade` | `#07111C` | Homepage hard offset shadows |
+| `paper` | `#F3F4EF` | Homepage text |
 
 - **Type**: `type-hero` and `type-title` (Press Start 2P, or Handjet in Arabic) for short titles; `type-label` (Silkscreen 16px) for labels and buttons; IBM Plex Sans Arabic for body text; JetBrains Mono for code and telemetry.
 - **Shape**: square corners, 1-2px borders, hard offset shadows (`shadow-pixel`). No blur or gradients.
-- **Sprites**: `<PixelSprite name="data-cube" />`, at multiples of 16px.
+- **Large Arabic headings on the homepage**: IBM Plex Sans Arabic Bold, because Handjet's ه can be misread. Buttons and labels stay in Handjet.
+- **Sprites**: `<PixelSprite name="data-cube" />` in the IDE, at multiples of 16px; SVG files in `public/brand/sprites` on the homepage.
 - **Direction**: CSS logical properties (`ms-*`, `pe-*`, `start-*`) mirror the layout for Arabic. Code, coordinates and timecodes stay left to right.
 
 ---
@@ -61,7 +79,7 @@ Colours are defined once, as CSS variables in `src/app/globals.css`, and used th
 Browser ──HTTPS──▶ Worker (workers/entry.ts)
                     ├── /api/presence  ──WebSocket──▶ Durable Object `PresenceRoom` (hibernatable)
                     └── everything else ─▶ Next.js 16 via OpenNext
-                          ├── /en, /ar           SSG, served from static assets
+                          ├── /en, /ar, /*/ide   SSG, served from static assets
                           ├── /api/intake        Rate Limit → Turnstile → D1 → Slack (waitUntil)
                           ├── /api/telemetry     GET: request.cf edge info + p75 Web Vitals (KV 60s)
                           │                      POST: RUM beacon sink → D1

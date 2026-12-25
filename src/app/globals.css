@@ -25,6 +25,29 @@
   --c-success: 95 211 141;
   --c-danger: 255 154 143;
 
+  /* Homepage: outlines, hard shadows, off-white text, health bar and button bevels */
+  --c-frame: 6 45 80; /* #062D50 outline around every panel; text on accent, action and spark */
+  --c-shade: 7 17 28; /* #07111C hard offset shadows */
+  --c-paper: 243 244 239; /* #F3F4EF text and light bevel edges */
+  --c-hp: 189 45 56; /* #BD2D38 */
+  --c-hp-high: 250 138 125; /* #FA8A7D */
+  --c-action-high: 255 154 92; /* #FF9A5C */
+  --c-action-low: 217 95 20; /* #D95F14 */
+  --c-accent-low: 0 134 186; /* #0086BA */
+
+  /* Stepped pixel borders: a coloured edge inside a frame outline, with the corners notched */
+  --bevel-frame: 0 -8px 0 rgb(var(--c-frame)), 0 8px 0 rgb(var(--c-frame)), -8px 0 0 rgb(var(--c-frame)),
+    8px 0 0 rgb(var(--c-frame)), -4px -4px 0 rgb(var(--c-frame)), 4px -4px 0 rgb(var(--c-frame)),
+    -4px 4px 0 rgb(var(--c-frame)), 4px 4px 0 rgb(var(--c-frame));
+  --bevel-panel: 0 -4px 0 rgb(var(--c-accent-soft)), 0 4px 0 rgb(var(--c-accent-soft)), -4px 0 0 rgb(var(--c-accent-soft)),
+    4px 0 0 rgb(var(--c-accent-soft)), var(--bevel-frame);
+  --bevel-plate: 0 -4px 0 rgb(var(--c-spark)), 0 4px 0 rgb(var(--c-spark)), -4px 0 0 rgb(var(--c-spark)),
+    4px 0 0 rgb(var(--c-spark)), var(--bevel-frame);
+  --bevel-hud: 0 0 0 4px rgb(var(--c-frame)), 0 0 0 8px rgb(var(--c-accent)), 0 0 0 12px rgb(var(--c-frame));
+  --drop-panel: 8px 8px 0 8px rgb(var(--c-shade));
+  --drop-button: 4px 4px 0 4px rgb(var(--c-shade));
+  --drop-text: 4px 4px 0 rgb(var(--c-shade));
+
   /*
    * Font roles; the Arabic page swaps the display face below. Latin-only families are named directly because
    * the next/font variables append an Arial-based fallback, which would claim Arabic text before Plex does.
@@ -47,11 +70,21 @@
     color: rgb(var(--c-ink));
     margin: 0;
     padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Keep anchor targets clear of the homepage's sticky navbar */
+  html {
+    scroll-padding-top: 112px;
+  }
+
+  /* The IDE is a fixed, app-like viewport; every other page scrolls */
+  html:has(.ide-shell),
+  body:has(.ide-shell) {
     height: 100%;
     width: 100%;
     overflow: hidden;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
   /* Code, coordinates and timecodes always read left to right */

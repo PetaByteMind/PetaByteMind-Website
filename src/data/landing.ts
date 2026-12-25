@@ -1,0 +1,172 @@
+import type { Language } from '@/types';
+
+export const WHATSAPP_URL = 'https://wa.me/9647712299299';
+export const X_COMPOSE_URL = 'https://x.com/intent/post';
+
+/** Official profiles, in display order. */
+export const SOCIAL_LINKS: ReadonlyArray<{ href: string; label: Record<Language, string> }> = [
+  { href: 'https://www.linkedin.com/company/petabytemind', label: { en: 'LinkedIn', ar: 'لينكدإن' } },
+  { href: 'https://github.com/PetaByteMind', label: { en: 'GitHub', ar: 'GitHub' } },
+  { href: 'https://www.youtube.com/@PetaByteMind', label: { en: 'YouTube', ar: 'يوتيوب' } },
+  { href: 'https://www.instagram.com/PetaByteMind', label: { en: 'Instagram', ar: 'إنستغرام' } },
+  { href: 'https://tiktok.com/@PetaByteMind', label: { en: 'TikTok', ar: 'تيك توك' } },
+  { href: 'https://x.com/PetaByteMind', label: { en: 'X', ar: 'X' } },
+  { href: 'https://www.facebook.com/profile.php?id=61597877556614', label: { en: 'Facebook', ar: 'فيسبوك' } },
+  { href: WHATSAPP_URL, label: { en: 'WhatsApp', ar: 'واتساب' } },
+];
+
+type Tone = 'accent' | 'spark' | 'hp';
+
+interface LandingCopy {
+  skip: string;
+  nav: { label: string; hub: string; ask: string; follow: string };
+  hero: { title: string; lead: string; ask: string; explore: string };
+  host: { name: string; role: string; portraitAlt: string; stats: ReadonlyArray<{ label: string; value: string; tone: Tone }> };
+  hub: {
+    title: string;
+    lead: string;
+    cards: ReadonlyArray<{ sprite: string; title: string; body: string; link: string; href: string }>;
+  };
+  ask: AskCopy;
+  social: string;
+}
+
+export interface AskCopy {
+  title: string;
+  lead: string;
+  label: string;
+  placeholder: string;
+  whatsapp: string;
+  x: string;
+  note: string;
+  /** Opens the WhatsApp message, before the visitor's question. */
+  greeting: string;
+}
+
+const INSTAGRAM = 'https://www.instagram.com/PetaByteMind';
+const CODE = 'https://github.com/M11F20';
+
+export const LANDING: Record<Language, LandingCopy> = {
+  en: {
+    skip: 'Skip to content',
+    nav: { label: 'Main', hub: 'Hub', ask: 'Ask', follow: 'Follow' },
+    hero: {
+      title: 'Where engineering meets infinite curiosity',
+      lead: "PetaByteMind is Mohammed Falah's hub for tech knowledge, engineering projects and live answers to questions from the community.",
+      ask: 'Ask a question',
+      explore: 'Explore the hub',
+    },
+    host: {
+      name: 'Mohammed Falah',
+      role: 'Chief Engineer',
+      portraitAlt: 'Pixel-art portrait of Mohammed Falah in a blue engineering vest, smiling and holding an orange phone',
+      stats: [
+        { label: 'Level', value: '99', tone: 'spark' },
+        { label: 'HP', value: '100/100', tone: 'hp' },
+        { label: 'INT', value: '5/5', tone: 'spark' },
+        { label: 'Tech skill', value: '99/99', tone: 'accent' },
+        { label: 'Data', value: '1 petabyte', tone: 'accent' },
+        { label: 'Curiosity', value: 'MAX', tone: 'spark' },
+      ],
+    },
+    hub: {
+      title: 'Explore the hub',
+      lead: 'Three ways in, depending on whether you want to learn, build or ask.',
+      cards: [
+        {
+          sprite: 'circuit-block',
+          title: 'Tech content',
+          body: 'Data, software and new technology, explained the way one engineer explains it to another.',
+          link: 'See posts on Instagram',
+          href: INSTAGRAM,
+        },
+        {
+          sprite: 'microchip',
+          title: 'Engineering projects',
+          body: 'Engineering builds and experiments from the workbench, with the code there to read and reuse.',
+          link: 'Browse code on GitHub',
+          href: CODE,
+        },
+        {
+          sprite: 'data-cube',
+          title: 'Live community Q&A',
+          body: 'Questions from the community, read off the orange phone and worked out live, wherever the day is happening.',
+          link: 'Send your question',
+          href: '#ask',
+        },
+      ],
+    },
+    ask: {
+      title: 'The orange phone is on',
+      lead: 'Stuck on a query, a circuit or a career choice? Write it here and Mohammed could answer it in the next live Q&A.',
+      label: 'Your question',
+      placeholder: 'Why is my SQL query so slow?',
+      whatsapp: 'Send on WhatsApp',
+      x: 'Post on X',
+      note: 'This opens the app with your question filled in. WhatsApp is private; a post on X is public.',
+      greeting: 'Hi PetaByteMind, my question: ',
+    },
+    social: 'Social profiles',
+  },
+  ar: {
+    skip: 'انتقل إلى المحتوى',
+    nav: { label: 'الرئيسية', hub: 'المحتوى', ask: 'اسأل', follow: 'تابعنا' },
+    hero: {
+      title: 'حيث تلتقي الهندسة بفضول لا حدود له',
+      lead: 'PetaByteMind منصة محمد فلاح للمعرفة التقنية والمشاريع الهندسية والإجابة المباشرة عن أسئلة المجتمع.',
+      ask: 'اطرح سؤالك',
+      explore: 'استكشف المنصة',
+    },
+    host: {
+      name: 'محمد فلاح',
+      role: 'كبير المهندسين',
+      portraitAlt: 'صورة بكسل لمحمد فلاح يرتدي سترة هندسية زرقاء ويبتسم وفي يده هاتف برتقالي',
+      stats: [
+        { label: 'المستوى', value: '99', tone: 'spark' },
+        { label: 'الطاقة', value: '100/100', tone: 'hp' },
+        { label: 'الذكاء', value: '5/5', tone: 'spark' },
+        { label: 'المهارة', value: '99/99', tone: 'accent' },
+        { label: 'البيانات', value: '1 بيتابايت', tone: 'accent' },
+        { label: 'الفضول', value: 'بلا حد', tone: 'spark' },
+      ],
+    },
+    hub: {
+      title: 'استكشف المنصة',
+      lead: 'ثلاثة مداخل: لتتعلم، أو لتبني، أو لتسأل.',
+      cards: [
+        {
+          sprite: 'circuit-block',
+          title: 'محتوى تقني',
+          body: 'البيانات والبرمجيات والتقنيات الجديدة، بشرح مهندس لمهندس.',
+          link: 'شاهد المنشورات على إنستغرام',
+          href: INSTAGRAM,
+        },
+        {
+          sprite: 'microchip',
+          title: 'مشاريع هندسية',
+          body: 'مشاريع وتجارب هندسية من طاولة العمل، مع شيفرة يمكنك قراءتها وإعادة استخدامها.',
+          link: 'تصفح الشيفرة على GitHub',
+          href: CODE,
+        },
+        {
+          sprite: 'data-cube',
+          title: 'أسئلة المجتمع مباشرة',
+          body: 'أسئلة المجتمع تصل إلى الهاتف البرتقالي، ونحلها معًا في بث مباشر أينما كنا.',
+          link: 'أرسل سؤالك',
+          href: '#ask',
+        },
+      ],
+    },
+    ask: {
+      title: 'الهاتف البرتقالي بانتظارك',
+      lead: 'هل تواجهك مشكلة برمجية أو سؤال تقني أو قرار مهني؟ اكتب سؤالك هنا، وقد يجيب عنه محمد في البث المباشر القادم.',
+      label: 'سؤالك',
+      placeholder: 'لماذا استعلام SQL عندي بطيء؟',
+      whatsapp: 'أرسل عبر واتساب',
+      x: 'انشر على X',
+      note: 'يفتح التطبيق وسؤالك مكتوب فيه. رسالة واتساب خاصة، أما المنشور على X فيراه الجميع.',
+      greeting: 'مرحبًا PetaByteMind، سؤالي: ',
+    },
+    social: 'حساباتنا',
+  },
+};

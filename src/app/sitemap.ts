@@ -1,11 +1,18 @@
 import type { MetadataRoute } from 'next';
 import { LANGUAGES, SITE_URL } from '@/lib/i18n';
 
+const PAGES = [
+  { path: '', priority: 1 },
+  { path: '/ide', priority: 0.5 },
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return LANGUAGES.map((lang) => ({
-    url: `${SITE_URL}/${lang}`,
-    changeFrequency: 'weekly',
-    priority: lang === 'en' ? 1 : 0.9,
-    alternates: { languages: { en: `${SITE_URL}/en`, ar: `${SITE_URL}/ar` } },
-  }));
+  return PAGES.flatMap(({ path, priority }) =>
+    LANGUAGES.map((lang) => ({
+      url: `${SITE_URL}/${lang}${path}`,
+      changeFrequency: 'weekly' as const,
+      priority: lang === 'en' ? priority : priority - 0.1,
+      alternates: { languages: { en: `${SITE_URL}/en${path}`, ar: `${SITE_URL}/ar${path}` } },
+    })),
+  );
 }

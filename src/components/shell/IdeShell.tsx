@@ -35,7 +35,7 @@ export function IdeShell() {
     <div
       dir={direction}
       lang={language}
-      className="w-screen h-screen flex flex-col bg-ground text-ink overflow-hidden font-sans select-none antialiased"
+      className="ide-shell w-screen h-screen flex flex-col bg-ground text-ink overflow-hidden font-sans select-none antialiased"
     >
       {/* Top Telemetry & Path Bar */}
       <TelemetryBar />
