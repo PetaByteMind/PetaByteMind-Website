@@ -6,6 +6,7 @@ import { useWorkspace } from '@/context/WorkspaceContext';
 import { useDirection } from '@/context/DirectionContext';
 import { useClock } from '@/context/ClockContext';
 import { ReticleCorner, CrosshairReticle } from './ReticleCorner';
+import { Button } from '@/components/ui/Button';
 
 export function VideoViewportHUD() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -30,6 +31,14 @@ export function VideoViewportHUD() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const styles = getComputedStyle(document.documentElement);
+    const token = (name: string) => `rgb(${styles.getPropertyValue(`--c-${name}`)})`;
+    const colors = { ground: token('ground'), grid: token('panel-low'), wave: token('accent'), echo: token('panel-high'), frame: token('panel-high') };
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const PIXEL = 4; // one art pixel
+    const snap = (n: number) => Math.round(n / PIXEL) * PIXEL;
+
     let animationFrameId: number;
     let tOffset = 0;
 
@@ -37,64 +46,41 @@ export function VideoViewportHUD() {
       const width = (canvas.width = canvas.parentElement?.clientWidth || 800);
       const height = (canvas.height = canvas.parentElement?.clientHeight || 450);
 
-      // Deep void charcoal base
-      ctx.fillStyle = '#0B0E11';
+      ctx.fillStyle = colors.ground;
       ctx.fillRect(0, 0, width, height);
 
-      // Subtle engineering grid lines
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = '#1F2428';
+      // Engineering grid
+      ctx.fillStyle = colors.grid;
       const gridSize = 40;
-      for (let x = 0; x < width; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-        ctx.stroke();
-      }
-      for (let y = 0; y < height; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
-      }
+      for (let x = 0; x < width; x += gridSize) ctx.fillRect(x, 0, 1, height);
+      for (let y = 0; y < height; y += gridSize) ctx.fillRect(0, y, width, 1);
 
-      // Draw cybernetic waveforms (Lissajous / Oscilloscope audio telemetry)
       const centerY = height * 0.52;
       tOffset += isPlayingPreview ? 0.08 : 0.02;
 
-      // Primary cyan waveform (restrained under 5% visual weight)
-      ctx.strokeStyle = '#34D3D5';
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      for (let x = 0; x < width; x += 4) {
+      // Secondary waveform
+      ctx.fillStyle = colors.echo;
+      for (let x = 0; x < width; x += PIXEL) {
+        const norm = (x / width) * Math.PI * 3;
+        ctx.fillRect(x, snap(centerY + Math.sin(norm * 2 + tOffset * 0.5) * 35), PIXEL, PIXEL);
+      }
+
+      // Primary waveform
+      ctx.fillStyle = colors.wave;
+      for (let x = 0; x < width; x += PIXEL) {
         const norm = (x / width) * Math.PI * 4;
         const wave1 = Math.sin(norm * 1.5 + tOffset) * 24;
         const wave2 = Math.cos(norm * 3.2 - tOffset * 1.2) * 12;
-        const noise = (Math.random() - 0.5) * 3;
-        const y = centerY + wave1 + wave2 + noise;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        ctx.fillRect(x, snap(centerY + wave1 + wave2), PIXEL, PIXEL);
       }
-      ctx.stroke();
 
-      // Secondary muted ash waveform
-      ctx.strokeStyle = '#2D333B';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = 0; x < width; x += 6) {
-        const norm = (x / width) * Math.PI * 3;
-        const y = centerY + Math.sin(norm * 2 + tOffset * 0.5) * 35;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
+      // Centre frame
+      const box = 120;
+      ctx.strokeStyle = colors.frame;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(snap(width / 2 - box / 2), snap(height / 2 - box / 2), box, box);
 
-      // Central vector reticle pulse
-      const centerBoxSize = 120;
-      ctx.strokeStyle = '#2D333B';
-      ctx.strokeRect(width / 2 - centerBoxSize / 2, height / 2 - centerBoxSize / 2, centerBoxSize, centerBoxSize);
-
-      animationFrameId = requestAnimationFrame(render);
+      if (!reduceMotion || isPlayingPreview) animationFrameId = requestAnimationFrame(render);
     };
 
     render();
@@ -114,7 +100,7 @@ export function VideoViewportHUD() {
   }, [isPlayingPreview]);
 
   return (
-    <div className="relative w-full border border-slate-border bg-void overflow-hidden flex flex-col select-none group">
+    <div className="relative w-full border-2 border-edge bg-ground overflow-hidden flex flex-col select-none group">
       {/* Reticle Corner Coordinates */}
       <ReticleCorner position="top-left" label="SYS.01 // VIEWPORT: 4K" />
       <ReticleCorner position="top-right" label="SMPTE // 24.000p" />
@@ -122,21 +108,21 @@ export function VideoViewportHUD() {
       <ReticleCorner position="bottom-right" label="BUS: 0xFD4" />
 
       {/* Main 16:9 Screen Container */}
-      <div className="relative w-full h-[320px] md:h-[420px] lg:h-[460px] bg-void">
+      <div className="relative w-full h-[480px] md:h-[440px] lg:h-[460px] bg-ground">
         {/* Underlying Canvas Audio/Waveform Generator */}
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
 
         {/* CRT Scanline Overlay */}
-        <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(11,14,17,0)_50%,rgba(0,0,0,0.45)_50%)] bg-[length:100%_4px] opacity-40" />
+        <div className="absolute inset-0 pointer-events-none scanlines" />
 
         {/* Broadcast Safe Area Overlay Guides */}
-        <div className="absolute inset-8 border border-slate-border/40 pointer-events-none">
-          <span className="absolute top-1 start-1 font-mono text-[9px] text-ash-muted/60">
+        <div className="absolute inset-8 border border-panel-high pointer-events-none">
+          <span className="absolute top-3 start-1 font-mono text-[10px] text-muted">
             TITLE SAFE 90%
           </span>
         </div>
-        <div className="absolute inset-16 border border-slate-border/25 pointer-events-none hidden sm:block">
-          <span className="absolute top-1 start-1 font-mono text-[9px] text-ash-muted/40">
+        <div className="absolute inset-16 border border-panel-high pointer-events-none hidden sm:block">
+          <span className="absolute top-1 start-1 font-mono text-[10px] text-muted">
             ACTION SAFE 80%
           </span>
         </div>
@@ -147,79 +133,80 @@ export function VideoViewportHUD() {
         </div>
 
         {/* Top HUD Telemetry Bar (SVG / Overlay) */}
-        <div className="absolute top-3 inset-x-4 flex items-center justify-between text-xs font-mono pointer-events-none">
+        <div className="absolute top-5 inset-x-4 flex items-center justify-between text-xs font-mono pointer-events-none">
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5 px-2 py-0.5 bg-graphite/90 border border-slate-border text-signal-pure text-[11px]">
-              <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+            <span className="flex items-center gap-1.5 px-2 py-0.5 bg-panel border border-edge text-ink text-xs">
+              <span className="w-2 h-2 bg-danger animate-pulse" />
               <span>{t('telemetry.rec')}</span>
-              <span className="text-cyan-hyper ms-1">{smpteTimecode}</span>
+              <span className="text-accent-soft ms-1">{smpteTimecode}</span>
             </span>
-            <span className="px-2 py-0.5 bg-graphite/80 border border-slate-border text-ash-muted text-[10px] hidden sm:inline-block">
-              CODEC: <span className="text-signal-pure">AV1 // 4K // 10-BIT</span>
+            <span className="px-2 py-0.5 bg-panel border border-edge text-muted text-[11px] hidden sm:inline-block">
+              CODEC: <span className="text-ink">AV1 // 4K // 10-BIT</span>
             </span>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="px-2 py-0.5 bg-graphite/80 border border-slate-border text-ash-muted text-[10px]">
-              FPS: <span className="text-cyan-hyper font-semibold">{liveFps}</span>
+            <span className="px-2 py-0.5 bg-panel border border-edge text-muted text-[11px]">
+              FPS: <span className="text-accent-soft font-semibold">{liveFps}</span>
             </span>
-            <span className="px-2 py-0.5 bg-graphite/80 border border-slate-border text-ash-muted text-[10px] hidden md:inline-block">
-              COLOR: <span className="text-signal-pure">ACEScc // D65</span>
+            <span className="px-2 py-0.5 bg-panel border border-edge text-muted text-[11px] hidden md:inline-block">
+              COLOR: <span className="text-ink">ACEScc // D65</span>
             </span>
           </div>
         </div>
 
         {/* Central Title & Narrative Overlay */}
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-graphite/95 border border-slate-border mb-3">
-            <Radio className="w-3.5 h-3.5 text-cyan-hyper animate-pulse" />
-            <span className="font-mono text-[10px] tracking-widest text-ash-muted uppercase">
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-spark text-ground mb-4">
+            <Radio className="w-4 h-4 shrink-0" />
+            <span className="type-label">
               {t('hero.badge')}
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl md:text-4xl font-mono font-bold tracking-tight text-signal-pure uppercase max-w-3xl drop-shadow-sm">
+          <h1 className="type-hero text-ink max-w-3xl">
             {t('hero.title')}
           </h1>
 
-          <p className="mt-3 text-xs sm:text-sm text-ash-muted max-w-xl font-sans line-clamp-2 leading-relaxed">
+          <p className="mt-3 px-2 text-sm md:text-base text-ink bg-ground/85 max-w-xl line-clamp-3 md:line-clamp-2">
             {t('hero.subtitle')}
           </p>
 
           {/* Interactive Trigger Button */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 pointer-events-auto">
-            <button
+            <Button
+              variant="primary"
               onClick={() => setIsPlayingPreview(!isPlayingPreview)}
-              className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-graphite hover:bg-slate-border/50 border border-cyan-hyper text-signal-pure font-mono text-xs tracking-wider uppercase transition-all duration-150 active:scale-[0.98] shadow-cyan-subtle"
             >
               {isPlayingPreview ? (
                 <>
-                  <Pause className="w-4 h-4 text-cyan-hyper" />
+                  <Pause className="w-4 h-4 fill-current" />
                   <span>PAUSE MASTER TIMELINE</span>
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4 text-cyan-hyper fill-cyan-hyper" />
+                  <Play className="w-4 h-4 fill-current rtl:-scale-x-100" />
                   <span>{t('hero.cta')}</span>
-                  <span className="text-cyan-hyper ms-1 text-[10px]">[{t('hero.meta_time')}]</span>
+                  <span dir="ltr" className="hidden sm:inline ms-1">[{t('hero.meta_time')}]</span>
                 </>
               )}
-            </button>
+            </Button>
 
-            <button
+            <Button
               onClick={() => setIsMuted(!isMuted)}
-              className="px-3 py-2.5 bg-graphite/80 hover:bg-graphite border border-slate-border text-ash-muted hover:text-signal-pure font-mono text-xs transition-colors"
+              className="min-h-10"
               title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
+              aria-label={isMuted ? 'Unmute Audio' : 'Mute Audio'}
             >
-              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-cyan-hyper" />}
-            </button>
+              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-accent" />}
+            </Button>
           </div>
         </div>
 
         {/* Bottom Playhead / Scrubber Track */}
-        <div className="absolute bottom-0 inset-x-0 bg-graphite/95 border-t border-slate-border p-2">
+        <div className="absolute bottom-0 inset-x-0 bg-panel border-t border-edge px-4 pt-2 pb-4">
           {/* Chapter Markers */}
-          <div className="flex items-center justify-between text-[10px] font-mono text-ash-muted px-1 mb-1.5 overflow-x-auto gap-2">
+          <div className="flex items-center justify-between text-[11px] font-mono text-muted px-1 mb-1.5 overflow-x-auto gap-2">
             {chapters.map((ch, idx) => (
               <button
                 key={ch.id}
@@ -228,10 +215,10 @@ export function VideoViewportHUD() {
                   setProgressPercent((idx / chapters.length) * 100);
                 }}
                 className={`flex items-center gap-1.5 whitespace-nowrap transition-colors ${
-                  activeChapter === idx ? 'text-cyan-hyper font-semibold' : 'hover:text-signal-pure'
+                  activeChapter === idx ? 'text-spark font-semibold' : 'hover:text-ink'
                 }`}
               >
-                <span className="text-[9px] text-ash-muted">[{ch.time}]</span>
+                <span className="text-[10px] text-muted">[{ch.time}]</span>
                 <span>{ch.title}</span>
               </button>
             ))}
@@ -239,22 +226,23 @@ export function VideoViewportHUD() {
 
           {/* Interactive Scrub Bar */}
           <div
+            dir="ltr"
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const clickX = e.clientX - rect.left;
               const newPct = Math.max(0, Math.min(100, (clickX / rect.width) * 100));
               setProgressPercent(newPct);
             }}
-            className="relative w-full h-2 bg-void border border-slate-border cursor-pointer group/scrub"
+            className="relative w-full h-2 bg-ground border border-edge cursor-pointer group/scrub"
           >
             {/* Filled Progress */}
             <div
-              className="h-full bg-cyan-hyper/80 transition-all duration-100"
+              className="h-full bg-action"
               style={{ width: `${progressPercent}%` }}
             />
             {/* Playhead Marker */}
             <div
-              className="absolute top-1/2 -translate-y-1/2 w-1.5 h-4 bg-signal-pure border border-cyan-hyper transition-all duration-75 pointer-events-none"
+              className="absolute top-1/2 -translate-y-1/2 w-1.5 h-4 bg-ink border border-accent transition-all duration-75 pointer-events-none"
               style={{ left: `calc(${progressPercent}% - 3px)` }}
             />
           </div>

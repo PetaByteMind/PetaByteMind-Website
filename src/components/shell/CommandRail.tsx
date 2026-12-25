@@ -6,6 +6,9 @@ import { useDirection } from '@/context/DirectionContext';
 import { useLiveTelemetry } from '@/context/LiveTelemetryContext';
 import type { WorkspaceId } from '@/types';
 import { Terminal, Database, FileText, Globe, Languages, Activity } from 'lucide-react';
+import { Button } from '@/components/ui/Button';
+import { PixelSprite } from '@/components/ui/PixelSprite';
+import { Wordmark } from '@/components/ui/Wordmark';
 
 export function CommandRail() {
   const { activeWorkspace, setActiveWorkspace } = useWorkspace();
@@ -46,22 +49,13 @@ export function CommandRail() {
 
   return (
     <aside
-      className="w-16 md:w-56 h-full bg-graphite border-inline-end border-slate-border flex flex-col justify-between select-none z-20 shrink-0"
+      className="w-16 md:w-60 h-full bg-panel border-e-2 border-edge flex flex-col justify-between select-none z-20 shrink-0"
     >
       {/* Top Brand Monogram */}
       <div>
-        <div className="h-10 border-b border-slate-border flex items-center justify-between px-3">
-          <div className="flex items-center gap-2">
-            <div className="w-2.5 h-2.5 bg-void border border-cyan-hyper flex items-center justify-center">
-              <div className="w-1 h-1 bg-cyan-hyper" />
-            </div>
-            <span className="font-mono text-xs font-bold tracking-widest text-signal-pure hidden md:inline">
-              PETABYTE<span className="text-cyan-hyper">MIND</span>
-            </span>
-          </div>
-          <span className="font-mono text-[9px] text-ash-muted hidden md:inline">
-            v{process.env.NEXT_PUBLIC_APP_VERSION}
-          </span>
+        <div className="h-12 bg-ground border-b-2 border-edge flex items-center justify-center md:justify-start gap-2 px-3">
+          <PixelSprite name="data-cube" size={32} />
+          <Wordmark className="hidden md:inline text-[12px]" />
         </div>
 
         {/* Workspace Navigation Item List */}
@@ -73,29 +67,24 @@ export function CommandRail() {
               <button
                 key={item.id}
                 onClick={() => setActiveWorkspace(item.id)}
-                className={`w-full flex items-center gap-3 px-2.5 py-2.5 text-xs font-mono transition-all duration-100 relative ${
+                className={`type-label w-full flex items-center justify-center md:justify-start gap-3 px-2.5 py-2.5 border-2 transition-colors duration-100 relative ${
                   isActive
-                    ? 'bg-void text-signal-pure border border-cyan-hyper shadow-cyan-subtle'
-                    : 'text-ash-muted hover:text-signal-pure hover:bg-void/40 border border-transparent'
+                    ? 'bg-accent text-ground border-ground shadow-pixel'
+                    : 'text-ink border-transparent hover:bg-panel-high hover:border-edge'
                 }`}
                 title={t(item.labelKey)}
                 data-testid={`nav-${item.id}`}
                 aria-current={isActive ? 'page' : undefined}
               >
-                {/* Active indicator bar */}
-                {isActive && (
-                  <span className="absolute inset-y-0 start-0 w-[2px] bg-cyan-hyper" />
-                )}
-
-                <span className={isActive ? 'text-cyan-hyper' : 'text-ash-muted'}>
+                <span className={isActive ? 'text-ground' : 'text-accent-soft'}>
                   {item.icon}
                 </span>
 
-                <div className="hidden md:flex flex-col items-start leading-none text-start">
-                  <span className="text-[9px] text-ash-muted uppercase tracking-wider mb-0.5">
+                <div className="hidden md:flex flex-col items-start text-start">
+                  <span className={`font-mono text-[11px] leading-3 ${isActive ? 'text-ground' : 'text-muted'}`}>
                     SYS.{item.index}
                   </span>
-                  <span className="font-semibold tracking-wider">
+                  <span dir="ltr">
                     {t(item.labelKey)}
                   </span>
                 </div>
@@ -106,32 +95,33 @@ export function CommandRail() {
       </div>
 
       {/* Bottom Controls: Language Toggle & Telemetry */}
-      <div className="p-2 border-t border-slate-border space-y-2">
+      <div className="p-2 border-t-2 border-edge space-y-2">
         {/* Language Switch Button */}
-        <button
+        <Button
           onClick={toggleLanguage}
-          className="w-full flex items-center justify-between px-2.5 py-2 bg-void hover:bg-slate-border/50 border border-slate-border text-signal-pure font-mono text-xs transition-colors"
+          className="w-full flex-col md:flex-row justify-between !gap-1 !px-2"
           title="Toggle LTR / RTL Language (English / Arabic)"
           data-testid="lang-toggle"
         >
           <div className="flex items-center gap-2">
-            <Languages className="w-3.5 h-3.5 text-cyan-hyper" />
-            <span className="hidden md:inline text-[11px]">
+            <Languages className="w-3.5 h-3.5 text-accent" />
+            <span dir="ltr" className="hidden md:inline">
               {language === 'en' ? 'EN // عربي' : 'عربي // EN'}
             </span>
           </div>
-          <span className="text-[10px] text-cyan-hyper font-semibold">
+          <span className="text-spark">
             {language.toUpperCase()}
           </span>
-        </button>
+        </Button>
 
         {/* Ping / RTT indicator */}
-        <div className="hidden md:flex items-center justify-between px-2 text-[10px] font-mono text-ash-muted">
+        <div className="hidden md:flex items-center justify-between px-2 text-[11px] font-mono text-muted">
           <span className="flex items-center gap-1.5">
-            <Activity className="w-2.5 h-2.5 text-cyan-hyper animate-pulse" />
+            <Activity className="w-2.5 h-2.5 text-accent animate-pulse" />
             <span>RTT</span>
           </span>
-          <span className="text-signal-pure tabular-nums">
+          <span>v{process.env.NEXT_PUBLIC_APP_VERSION}</span>
+          <span className="text-ink tabular-nums">
             {telemetry?.edge.rttMs != null ? `${telemetry.edge.rttMs}ms @ ${telemetry.edge.colo}` : '—'}
           </span>
         </div>

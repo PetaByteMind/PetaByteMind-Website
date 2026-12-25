@@ -34,50 +34,50 @@ export function BottomStatusBar() {
   const rtt = telemetry?.edge.rttMs;
 
   return (
-    <footer className="w-full h-8 bg-graphite border-t border-slate-border px-3 flex items-center justify-between text-[10px] font-mono select-none z-30 shrink-0">
+    <footer className="w-full h-8 bg-panel border-t-2 border-edge px-3 flex items-center justify-between text-[11px] font-mono select-none z-30 shrink-0">
       <div className="flex items-center gap-4">
         <AudioVuMeter />
-        <span className="text-slate-border hidden sm:inline">|</span>
-        <div className="hidden sm:flex items-center gap-1.5 text-ash-muted" data-testid="edge-rtt">
-          <Gauge className="w-3 h-3 text-cyan-hyper" />
+        <span className="text-muted hidden sm:inline">|</span>
+        <div className="hidden sm:flex items-center gap-1.5 text-muted" data-testid="edge-rtt">
+          <Gauge className="w-3 h-3 text-accent" />
           <span>
-            RTT: <span className="text-signal-pure tabular-nums">{rtt != null ? `${rtt}ms` : '—'}</span>
-            <span className="text-slate-border"> @ </span>
-            <span className="text-signal-pure">{telemetry?.edge.colo ?? '---'}</span>
+            RTT: <span className="text-ink tabular-nums">{rtt != null ? `${rtt}ms` : '—'}</span>
+            <span className="text-muted"> @ </span>
+            <span className="text-ink">{telemetry?.edge.colo ?? '---'}</span>
           </span>
         </div>
       </div>
 
-      <div className="hidden md:flex items-center gap-4 text-ash-muted">
+      <div className="hidden md:flex items-center gap-4 text-muted">
         <div className="flex items-center gap-1.5">
-          <Cpu className="w-3 h-3 text-cyan-hyper" />
+          <Cpu className="w-3 h-3 text-accent" />
           <span>
-            FPS: <span className="text-signal-pure tabular-nums">{fps}</span>
+            FPS: <span className="text-ink tabular-nums">{fps}</span>
           </span>
           {heapMb && (
             <>
-              <span className="text-slate-border">/</span>
+              <span className="text-muted">/</span>
               <span>
-                HEAP: <span className="text-signal-pure tabular-nums">{heapMb} MB</span>
+                HEAP: <span className="text-ink tabular-nums">{heapMb} MB</span>
               </span>
             </>
           )}
         </div>
-        <span className="text-slate-border">|</span>
+        <span className="text-muted">|</span>
         <div className="flex items-center gap-1.5">
-          <Radio className="w-3 h-3 text-cyan-hyper" />
+          <Radio className="w-3 h-3 text-accent" />
           <span>
-            WS: <span className={link === 'live' ? 'text-cyan-hyper' : 'text-ash-muted'}>{link.toUpperCase()}</span>
+            WS: <span className={link === 'live' ? 'text-success' : 'text-muted'}>{link.toUpperCase()}</span>
           </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-3 text-ash-muted">
-        <span className="hidden lg:inline text-ash-muted">
-          VIEWPORT: <span className="text-signal-pure tabular-nums">{viewport ? `[X:${viewport.w}, Y:${viewport.h}]` : '[X:----, Y:----]'}</span>
+      <div className="flex items-center gap-3 text-muted">
+        <span className="hidden lg:inline text-muted">
+          VIEWPORT: <span className="text-ink tabular-nums">{viewport ? `[X:${viewport.w}, Y:${viewport.h}]` : '[X:----, Y:----]'}</span>
         </span>
-        <span className="text-slate-border hidden lg:inline">|</span>
-        <div className="flex items-center gap-1 text-cyan-hyper">
+        <span className="text-muted hidden lg:inline">|</span>
+        <div className="flex items-center gap-1 text-accent-soft">
           <Clock className="w-3 h-3" />
           <span className="tabular-nums font-semibold">{timecode}</span>
         </div>

@@ -2,80 +2,171 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * PetaByteMind 32-bit retro-tech tokens. This is the only place brand colours are defined.
+ * Values are RGB channels so Tailwind can apply opacity (see tailwind.config.cjs).
+ */
 :root {
-  --void: #0B0E11;
-  --graphite: #1F2428;
-  --slate-border: #2D333B;
-  --ash-muted: #8B949E;
-  --signal-pure: #F0F6FC;
-  --cyan-hyper: #34D3D5;
+  /* Brand */
+  --c-ground: 14 31 52; /* #0E1F34 page background; also text on accent, action and spark */
+  --c-panel: 26 58 99; /* #1A3A63 cards, bars, panels */
+  --c-accent: 0 168 232; /* #00A8E8 borders, fills, icons, large text only on panel (4.25:1) */
+  --c-accent-soft: 108 196 238; /* #6CC4EE small accent text, hover */
+  --c-action: 255 122 41; /* #FF7A29 calls to action, HUD corners */
+  --c-spark: 255 210 63; /* #FFD23F badges, values, focus ring */
+
+  /* Supporting */
+  --c-well: 8 19 34; /* inset areas: code, tracks */
+  --c-panel-low: 20 45 76; /* flat step between ground and panel */
+  --c-panel-high: 36 80 135; /* flat step above panel, for hover */
+  --c-edge: 98 153 214; /* structural borders, at least 3:1 on ground and panel */
+  --c-ink: 244 249 255; /* primary text */
+  --c-muted: 169 196 222; /* secondary text, at least 4.5:1 on ground and panel */
+  --c-success: 95 211 141;
+  --c-danger: 255 154 143;
+
+  /*
+   * Font roles; the Arabic page swaps the display face below. Latin-only families are named directly because
+   * the next/font variables append an Arial-based fallback, which would claim Arabic text before Plex does.
+   */
+  --font-role-brand: 'Press Start 2P', monospace; /* wordmark and numerals, both languages */
+  --font-role-display: 'Press Start 2P', 'Silkscreen', monospace;
+  --font-role-label: 'Silkscreen', var(--font-plex-arabic), sans-serif;
+  --font-role-body: var(--font-plex-arabic), 'Segoe UI', sans-serif;
+  --font-role-mono: 'JetBrains Mono', var(--font-plex-arabic), monospace;
 }
 
-* {
-  box-sizing: border-box;
+:root[lang='ar'] {
+  --font-role-display: 'Handjet', var(--font-plex-arabic), sans-serif;
 }
 
-html,
-body {
-  background-color: var(--void);
-  color: var(--signal-pure);
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
-  overflow: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+@layer base {
+  html,
+  body {
+    background-color: rgb(var(--c-ground));
+    color: rgb(var(--c-ink));
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
 
-/* Custom Sleek Technical Scrollbar */
-::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
+  /* Code, coordinates and timecodes always read left to right */
+  code,
+  pre,
+  kbd,
+  .font-mono,
+  [data-telemetry] {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
 
-::-webkit-scrollbar-track {
-  background: #0B0E11;
-  border-inline-start: 1px solid #2D333B;
-}
+  :focus-visible {
+    outline: 2px solid rgb(var(--c-spark));
+    outline-offset: 2px;
+  }
 
-::-webkit-scrollbar-thumb {
-  background: #2D333B;
-  border-radius: 0px;
-}
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #34D3D5;
-}
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--c-well));
+  }
 
-/* Terminal Cursor */
-.terminal-cursor {
-  display: inline-block;
-  width: 8px;
-  height: 15px;
-  background-color: var(--cyan-hyper);
-  vertical-align: middle;
-  animation: blink 1s step-start infinite;
-}
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--c-edge));
+  }
 
-@keyframes blink {
-  50% {
-    opacity: 0;
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--c-accent-soft));
   }
 }
 
-/* RTL Specific typography overrides */
-[dir="rtl"] {
-  font-family: var(--font-arabic), "IBM Plex Sans Arabic", "Inter", sans-serif;
+@layer components {
+  /* Short titles only. Sizes are multiples of 8px so glyphs land on whole pixels. */
+  .type-hero,
+  .type-title {
+    font-family: var(--font-role-display);
+    font-weight: 400;
+    font-synthesis: none;
+    letter-spacing: 0;
+    text-transform: uppercase;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  [lang='ar'] .type-hero,
+  [lang='ar'] .type-title {
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 32px;
+  }
+
+  @screen md {
+    .type-hero {
+      font-size: 32px;
+      line-height: 48px;
+    }
+
+    .type-title {
+      font-size: 24px;
+      line-height: 32px;
+    }
+
+    [lang='ar'] .type-hero {
+      font-size: 48px;
+      line-height: 56px;
+    }
+
+    [lang='ar'] .type-title {
+      font-size: 36px;
+      line-height: 40px;
+    }
+  }
+
+  /* Subheadings, buttons, tags and labels */
+  .type-label {
+    font-family: var(--font-role-label);
+    font-size: 16px;
+    line-height: 20px;
+    letter-spacing: 0;
+    text-transform: uppercase;
+  }
+
+  [lang='ar'] .type-label {
+    line-height: 24px;
+  }
+
+  .pixel-art {
+    image-rendering: pixelated;
+    shape-rendering: crispEdges;
+  }
+
+  .scanlines {
+    background-image: linear-gradient(transparent 50%, rgb(var(--c-well) / 0.35) 50%);
+    background-size: 100% 4px;
+  }
+
+  /* Square off the icon strokes to match the pixel geometry */
+  .lucide {
+    flex-shrink: 0;
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+  }
 }
 
-/* Enforce Latin/English Monospace for all code, telemetry, coordinates and timestamps */
-code,
-pre,
-kbd,
-.font-mono,
-[data-telemetry] {
-  font-family: var(--font-mono), "JetBrains Mono", monospace !important;
-  direction: ltr !important;
-  unicode-bidi: isolate;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

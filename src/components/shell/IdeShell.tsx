@@ -35,7 +35,7 @@ export function IdeShell() {
     <div
       dir={direction}
       lang={language}
-      className="w-screen h-screen flex flex-col bg-void text-signal-pure overflow-hidden font-sans select-none antialiased"
+      className="w-screen h-screen flex flex-col bg-ground text-ink overflow-hidden font-sans select-none antialiased"
     >
       {/* Top Telemetry & Path Bar */}
       <TelemetryBar />
@@ -43,7 +43,7 @@ export function IdeShell() {
       {/* Main IDE Center: Command Rail + Workspace Viewport */}
       <div className="flex-1 flex flex-row overflow-hidden relative">
         <CommandRail />
-        <main className="flex-1 h-full overflow-hidden bg-void flex flex-col relative">
+        <main className="flex-1 h-full overflow-hidden bg-ground flex flex-col relative">
           {renderActiveWorkspace()}
         </main>
       </div>

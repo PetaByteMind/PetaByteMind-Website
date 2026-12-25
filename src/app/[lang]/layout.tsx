@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import '../globals.css';
+import { fontVariables } from '../fonts';
 import { Providers } from '../providers';
+import { THEME_COLOR } from '@/lib/brand';
 import { LANGUAGES, SITE_META, SITE_URL, isLanguage } from '@/lib/i18n';
 
 export const dynamicParams = false;
@@ -11,7 +13,7 @@ export function generateStaticParams() {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0B0E11',
+  themeColor: THEME_COLOR,
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
     metadataBase: new URL(SITE_URL),
     title: meta.title,
     description: meta.description,
-    icons: { icon: '/favicon.jpg' },
+    icons: { icon: '/brand/icon-48.png', apple: '/brand/icon-192.png' },
     alternates: {
       canonical: `/${lang}`,
       languages: { en: '/en', ar: '/ar', 'x-default': '/en' },
@@ -39,8 +41,9 @@ export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Prom
       description: meta.description,
       locale: lang === 'ar' ? 'ar_IQ' : 'en_US',
       alternateLocale: lang === 'ar' ? ['en_US'] : ['ar_IQ'],
+      images: [{ url: '/brand/og.png', width: 1200, height: 630, alt: 'PetaByteMind' }],
     },
-    twitter: { card: 'summary', title: meta.title, description: meta.description },
+    twitter: { card: 'summary_large_image', title: meta.title, description: meta.description, images: ['/brand/og.png'] },
   };
 }
 
@@ -49,16 +52,8 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
   if (!isLanguage(lang)) notFound();
 
   return (
-    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="bg-void text-signal-pure font-sans antialiased selection:bg-cyan-hyper/30 selection:text-signal-pure">
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={fontVariables}>
+      <body className="bg-ground text-ink font-sans antialiased selection:bg-accent selection:text-ground">
         <Providers language={lang}>{children}</Providers>
       </body>
     </html>

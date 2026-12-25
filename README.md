@@ -35,19 +35,23 @@ The application is structured around a persistent IDE Viewport Shell hosting fou
 
 ---
 
-## Design System & Token Discipline
+## Design System: 32-Bit Retro-Tech
 
-| Token | Hex Value | Role |
+Colours are defined once, as CSS variables in `src/app/globals.css`, and used through Tailwind classes such as `bg-panel` and `text-ink`. Do not write hex values in components.
+
+| Token | Hex | Role |
 | :--- | :--- | :--- |
-| **Void Charcoal** | `#0B0E11` | Global base canvas and deepest viewport layer |
-| **Graphite UI** | `#1F2428` | Compartments, cards, panels, structural elevation |
-| **Border Slate** | `#2D333B` | Exposed 1px solid structural grid lines |
-| **Muted Ash** | `#8B949E` | Secondary metadata, coordinates, low-priority telemetry |
-| **Pure Signal** | `#F0F6FC` | Primary headings, code, and high-contrast typography |
-| **Hyper Cyan** | `#34D3D5` | **<5% strict discipline**: Active states, triggers, cursors |
+| `ground` | `#0E1F34` | Page background; text on accent, action and spark |
+| `panel` | `#1A3A63` | Cards, bars, panels |
+| `accent` | `#00A8E8` | Selected states, icons, fills. Not for small text on `panel` |
+| `accent-soft` | `#6CC4EE` | Small accent text, hover |
+| `action` | `#FF7A29` | Calls to action, HUD corners |
+| `spark` | `#FFD23F` | Badges, values, focus ring |
 
-- **Zero Softness**: Explicit `rounded-none` geometry with visible 1px compartment borders and corner coordinate ticks (`SYS.01 // [X:1920, Y:1080]`).
-- **Dual-Direction Grid Engine**: Built exclusively with CSS Logical Properties (`border-inline-start`, `ms-*`, `me-*`, `ps-*`, `pe-*`) for seamless LTR (`en`) / RTL (`ar`) mirroring while keeping code, coordinates, and telemetry strictly in Latin/English monospace.
+- **Type**: `type-hero` and `type-title` (Press Start 2P, or Handjet in Arabic) for short titles; `type-label` (Silkscreen 16px) for labels and buttons; IBM Plex Sans Arabic for body text; JetBrains Mono for code and telemetry.
+- **Shape**: square corners, 1-2px borders, hard offset shadows (`shadow-pixel`). No blur or gradients.
+- **Sprites**: `<PixelSprite name="data-cube" />`, at multiples of 16px.
+- **Direction**: CSS logical properties (`ms-*`, `pe-*`, `start-*`) mirror the layout for Arabic. Code, coordinates and timecodes stay left to right.
 
 ---
 

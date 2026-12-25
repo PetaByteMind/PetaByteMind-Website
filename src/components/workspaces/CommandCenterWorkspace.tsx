@@ -5,7 +5,8 @@ import { VideoViewportHUD } from '@/components/hud/VideoViewportHUD';
 import { SystemNodeGraph } from '@/components/hud/SystemNodeGraph';
 import { TelemetryInspector } from '@/components/hud/TelemetryInspector';
 import { useDirection } from '@/context/DirectionContext';
-import { Shield, Zap } from 'lucide-react';
+import { Shield } from 'lucide-react';
+import { PixelSprite } from '@/components/ui/PixelSprite';
 
 export function CommandCenterWorkspace() {
   const { language } = useDirection();
@@ -31,27 +32,27 @@ export function CommandCenterWorkspace() {
       </section>
 
       {/* Compartment 3: Real-Time Diagnostic Telemetry Rail */}
-      <section className="w-full bg-graphite border border-slate-border hover:border-cyan-hyper/70 transition-colors duration-150 p-3 select-none">
+      <section className="w-full bg-panel border-2 border-edge p-3 select-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono">
-          <div className="flex items-center gap-3">
-            <span className="flex items-center gap-1.5 text-signal-pure">
-              <Zap className="w-3.5 h-3.5 text-cyan-hyper" />
-              <span className="font-semibold">ENGINEERING PARADIGM:</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <span className="flex items-center gap-1.5 text-ink">
+              <PixelSprite name="spark" />
+              <span className="type-label">ENGINEERING PARADIGM:</span>
             </span>
-            <span className="text-ash-muted text-[11px]">
+            <span className="font-sans text-muted text-sm">
               {language === 'ar'
                 ? 'النظم الموزعة والميكانيكا منخفضة المستوى المقترنة بالوكلاء الأذكياء'
                 : 'Bare-Metal Sympathy × Agentic Synthesis × Timeline Discipline'}
             </span>
           </div>
 
-          <div className="flex items-center gap-4 text-[10px] text-ash-muted">
+          <div className="flex items-center gap-4 text-[11px] text-muted">
             <span className="flex items-center gap-1">
-              <Shield className="w-3 h-3 text-cyan-hyper" />
+              <Shield className="w-3 h-3 text-accent" />
               <span>ISOLATION: SECCOMP-BPF</span>
             </span>
-            <span className="text-slate-border">|</span>
-            <span className="text-cyan-hyper font-semibold">
+            <span className="text-muted">|</span>
+            <span className="text-accent-soft font-semibold">
               PIPELINE 01 READY
             </span>
           </div>
