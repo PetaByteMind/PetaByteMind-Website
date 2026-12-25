@@ -281,7 +281,7 @@ for (const { lang, rtl, menu, stages } of LANGS) {
     test('the floating menu still opens clear of the charge bar', async ({ page }) => {
       await page.setViewportSize({ width: 360, height: 780 });
       await page.goto(`/${lang}#ask`);
-      const button = page.getByRole('button', { name: menu });
+      const button = page.getByTestId('brain-hud').getByRole('button', { name: menu });
       await button.click();
       const [b, p] = [(await button.boundingBox())!, (await page.locator('#brain-menu').boundingBox())!];
       expect(p.y).toBeGreaterThanOrEqual(b.y + b.height);

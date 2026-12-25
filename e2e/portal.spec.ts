@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { renderedFonts, spacedArabic } from './fonts';
+import { openPalette } from './palette';
 
 const LANGS = [
   { lang: 'en', other: 'ar', dir: 'ltr', name: 'Mohammed Falah', open: 'Mohammed Falah — Open personal links portal', next: 'عربي', copied: 'Copied! +10 XP', title: 'Mohammed Falah (@M11F20) | Personal Links | PetaByteMind', whatsapp: 'Direct chat', dossier: 'Engineer Dossier' },
@@ -159,8 +160,7 @@ for (const { lang, other, dir, name, open, next, copied, title, whatsapp, dossie
 
     test('the command palette opens it', async ({ page }) => {
       await page.goto(`/${lang}/about`);
-      await page.keyboard.press('Control+k');
-      const palette = page.getByTestId('command-palette');
+      const palette = await openPalette(page);
       await palette.getByRole('combobox').fill('m11f20');
       await expect(palette.getByRole('option')).toHaveCount(1);
       await page.keyboard.press('Enter');

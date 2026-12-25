@@ -166,11 +166,14 @@ for (const { lang, dir, title, ask, host, video, menu, links, dossier, top, empt
       const menuLink = page.locator('#brain-menu').getByRole('link', { name: links[3], exact: true });
       for (const width of [390, 1280]) {
         await page.setViewportSize({ width, height: 844 });
-        for (const link of [card, bar, menuLink]) {
+        await page.goto(`/${lang}`);
+        // On a phone the bar shows the name instead of links; the menu has them all.
+        await expect(bar).toBeVisible({ visible: width > 760 });
+        for (const link of width > 760 ? [card, bar, menuLink] : [card, menuLink]) {
           await page.goto(`/${lang}`);
           if (link === menuLink) {
             await page.goto(`/${lang}#ask`);
-            await page.getByRole('button', { name: menu }).click();
+            await page.getByTestId('brain-hud').getByRole('button', { name: menu }).click();
           }
           await expect(link).toHaveAttribute('href', `/${lang}/about`);
           await link.click();
@@ -320,7 +323,7 @@ test('coins bob in steps', async ({ page }) => {
 
 test('floating menu switches language in place', async ({ page }) => {
   await page.goto('/en#ask');
-  await page.getByRole('button', { name: LANGS[0].menu }).click();
+  await page.getByTestId('brain-hud').getByRole('button', { name: LANGS[0].menu }).click();
   await page.getByTestId('lang-toggle-menu').getByRole('link', { name: 'عربي' }).click();
   await expect(page).toHaveURL(/\/ar$/);
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
@@ -332,7 +335,7 @@ test('reduced motion: no menu animation and an instant return to the top', async
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   await page.goto('/en#ask');
-  await page.getByRole('button', { name: LANGS[0].menu }).click();
+  await page.getByTestId('brain-hud').getByRole('button', { name: LANGS[0].menu }).click();
   await expect(page.locator('#brain-menu')).toHaveCSS('animation-name', 'none');
   for (const moving of await page.locator('main [aria-hidden] img, dl i').all()) await expect(moving).toHaveCSS('animation-name', 'none');
   await page.getByRole('button', { name: LANGS[0].top }).click();

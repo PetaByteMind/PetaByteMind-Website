@@ -34,7 +34,7 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   return (
     <>
       <TraceStrip ref={strip} />
-      <div ref={scroller} className="min-h-0 w-full flex-1 space-y-4 overflow-y-auto p-3 md:p-4" data-testid="workspace-scroller">
+      <div ref={scroller} id="workspace-scroller" className="min-h-0 w-full flex-1 space-y-4 overflow-y-auto p-3 md:p-4" data-testid="workspace-scroller">
         {children}
       </div>
     </>

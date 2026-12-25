@@ -1,19 +1,15 @@
-'use client';
-
 import type { Language } from '@/types';
 import page from '@/components/landing/landing.module.css';
 import { RewindButton } from '@/components/shell/RewindToHub';
 import { PORTAL_PATH } from '@/data/portal';
-import { SiteBar } from './SiteBar';
+import { SiteNav } from './SiteNav';
 import s from './nav.module.css';
 
 export function PortalNavbar({ lang }: { lang: Language }) {
   return (
-    <header className={`${s.bar} ${page.wrap}`} data-testid="navbar">
-      <SiteBar lang={lang} path={PORTAL_PATH}>
-        <RewindButton />
-        <span className="ms-auto" />
-      </SiteBar>
-    </header>
+    <SiteNav lang={lang} path={PORTAL_PATH} className={`${s.bar} ${page.wrap}`} floats>
+      <RewindButton />
+      <span className="ms-auto" />
+    </SiteNav>
   );
 }

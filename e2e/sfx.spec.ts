@@ -101,7 +101,7 @@ for (const { lang, off, on, row, menu } of LANGS) {
     const errors = await spy(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/${lang}#ask`);
-    await page.getByRole('button', { name: menu }).click();
+    await page.getByTestId('brain-hud').getByRole('button', { name: menu }).click();
     const toggle = page.getByTestId('sfx-toggle-menu');
     await expect(toggle).toHaveText(row);
     await expect(toggle).toHaveAccessibleName(off);

@@ -1,5 +1,5 @@
 /*
- * The top bar shared by the homepage and the dossier, the language switcher, and the homepage's floating menu.
+ * The top bar shared by every page, the language switcher, and the menu under the circuit-brain emblem.
  * Colours, bevels and font roles come from src/app/globals.css.
  */
 
@@ -45,9 +45,26 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 12px;
   min-height: 44px;
+}
+
+/* The name slides out of sight at the emblem's edge as the page scrolls. SiteNav moves it. */
+.wordclip {
+  flex: none;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.wordmark {
+  display: block;
+  padding-inline-start: 12px;
   font: 400 16px/24px var(--font-role-brand);
+  will-change: transform, opacity;
+}
+
+/* Its direction is always left to right, so the gap is set by the page's */
+[dir='rtl'] .wordmark {
+  padding-inline: 0 12px;
 }
 
 .links {
@@ -133,7 +150,12 @@
   z-index: 1;
 }
 
-/* Floating emblem menu */
+/* The emblem's menu. Scrolls inside itself on a phone held sideways. */
+.menu {
+  max-height: calc(100dvh - 104px);
+  overflow-y: auto;
+}
+
 .menu:not([hidden]) {
   animation: open 0.12s steps(3, jump-none);
 }
@@ -200,8 +222,18 @@
 }
 
 @media (max-width: 860px) {
-  .wordmark {
+  .wordclip {
     display: none;
+  }
+
+  /* The homepage's bar has room for a narrower name */
+  .hud:has(> .links) .wordclip {
+    display: block;
+  }
+
+  .wordmark {
+    font-family: var(--font-role-label);
+    text-transform: uppercase;
   }
 
   .hud {
@@ -210,13 +242,18 @@
   }
 }
 
-@media (max-width: 560px) {
-  /* Not every link fits beside the emblem. These two only scroll the page, and stay in the floating menu. */
-  .links a[href='#content'],
-  .links a[href='#follow'] {
+/* The links do not fit beside the name. All of them are in the emblem's menu. */
+@media (max-width: 760px) {
+  .links {
     display: none;
   }
 
+  .hud:has(> .links) .brand {
+    margin-inline-end: auto;
+  }
+}
+
+@media (max-width: 560px) {
   .lang a {
     min-width: 44px;
     padding-inline: 4px;
@@ -239,8 +276,23 @@
     gap: 4px;
   }
 
+  .wordmark {
+    padding-inline-start: 4px;
+  }
+
+  [dir='rtl'] .wordmark {
+    padding-inline: 0 4px;
+  }
+
   .lang a {
     min-width: 40px;
     padding-inline: 2px;
+  }
+}
+
+/* No room for the name at all */
+@media (max-width: 359px) {
+  .hud:has(> .links) .wordclip {
+    display: none;
   }
 }

@@ -4,6 +4,8 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import fontkit from 'next/dist/compiled/@next/font/dist/fontkit/index.js';
 import { spacedArabic } from './fonts';
 
+const MENU = { en: 'PetaByteMind menu', ar: 'قائمة PetaByteMind' } as const;
+
 interface FontFile {
   familyName: string;
   hasGlyphForCodePoint(codePoint: number): boolean;
@@ -47,22 +49,23 @@ async function expectFreshHome(page: Page, link: Locator, lang: string) {
 for (const { lang, home } of [
   { lang: 'en', home: 'PetaByteMind home' },
   { lang: 'ar', home: 'PetaByteMind: الصفحة الرئيسية' },
-]) {
-  test(`/${lang}: the emblem reloads the homepage from the top`, async ({ page }) => {
-    await page.goto(`/${lang}`);
-    await expectFreshHome(page, page.getByTestId('navbar').getByRole('link', { name: home }), lang);
-
+] as const) {
+  test(`/${lang}: Home in the menu and the footer emblem reload the homepage from the top`, async ({ page }) => {
     await page.goto(`/${lang}#ask`);
     await expectFreshHome(page, page.locator('footer').getByRole('link', { name: home }), lang);
 
-    await page.goto(`/${lang}#ask`);
-    await page.getByTestId('brain-hud').getByRole('button').first().click();
-    const first = page.locator('#brain-menu a').first();
-    await expect(first).toHaveAccessibleName(home);
-    await expectFreshHome(page, first, lang);
+    await page.goto(`/${lang}/m11f20`);
+    await expectFreshHome(page, page.locator('footer').getByRole('link', { name: home }), lang);
 
-    await page.goto(`/${lang}/about`);
-    await expectFreshHome(page, page.getByRole('link', { name: home }), lang);
+    for (const path of ['', '#ask', '/about', '/m11f20']) {
+      await page.goto(`/${lang}${path}`);
+      // Opened at a section, the page starts with the floating emblem.
+      const area = page.getByTestId(path === '#ask' ? 'brain-hud' : 'navbar');
+      await area.getByRole('button', { name: MENU[lang] }).click();
+      const first = page.locator('#brain-menu a').first();
+      await expect(first).toHaveAccessibleName(home);
+      await expectFreshHome(page, first, lang);
+    }
   });
 
   test(`/${lang}: reloading starts at the top, but a #hash still goes to its section`, async ({ page }) => {

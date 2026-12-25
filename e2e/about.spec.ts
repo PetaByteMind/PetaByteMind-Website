@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { renderedFonts, spacedArabic } from './fonts';
+import { openPalette } from './palette';
 
 const TABS = ['cmd', 'vault', 'dossier', 'network'] as const;
 const SKILLS = ['frontend', 'backend', 'systems', 'ai', 'media'] as const;
@@ -250,10 +251,8 @@ for (const { lang, dir, other, title, headings, labels, skills, education, cvReq
 
     test('command palette: opens, filters, moves by keyboard and jumps', async ({ page }) => {
       await page.goto(`/${lang}/about`);
-      const palette = page.getByTestId('command-palette');
+      const palette = await openPalette(page);
       const input = palette.getByRole('combobox');
-      await page.keyboard.press('Control+k');
-      await expect(input).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(palette).toHaveCount(0);
 

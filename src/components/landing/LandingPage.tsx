@@ -32,7 +32,7 @@ function Signal({ className }: { className: string }) {
 }
 
 export function LandingPage({ lang }: { lang: Language }) {
-  const { skip, nav, stages, hero, host, hub, ask, social } = LANDING[lang];
+  const { skip, stages, hero, host, hub, ask, social } = LANDING[lang];
 
   return (
     <div className={s.page}>
@@ -40,7 +40,7 @@ export function LandingPage({ lang }: { lang: Language }) {
         {skip}
       </a>
 
-      <HubNavbar lang={lang} copy={nav} />
+      <HubNavbar lang={lang} />
       <HubMotion lang={lang} copy={stages} />
 
       <main id="main">
