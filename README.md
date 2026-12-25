@@ -132,4 +132,5 @@ In GitHub, mark the `CI` jobs as required checks on `main`.
 
 ### Keyboard Shortcuts
 - `Cmd + K` or `Ctrl + K`: Open the command palette (on the dossier)
+- `Alt + H`: Rewind to Hub, back to the homepage (on the dossier, except while typing)
 - `Esc`: Close the command palette

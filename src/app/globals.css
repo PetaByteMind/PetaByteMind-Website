@@ -191,6 +191,38 @@
     background-image: linear-gradient(transparent 50%, rgb(var(--c-well) / 0.35) 50%);
     background-size: 100% 4px;
   }
+
+  /* Rewind to Hub, 320ms in whole steps. Keep in time with REWIND_MS in RewindToHub.tsx. */
+  .rewind-screen {
+    animation: rewind-screen 80ms steps(2, jump-none);
+  }
+
+  .rewind-band {
+    animation: rewind-band 160ms steps(8) 2;
+  }
+
+  .rewind-tape {
+    transform-origin: left;
+    animation: rewind-tape 320ms steps(8) forwards;
+  }
+
+  @keyframes rewind-screen {
+    from {
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes rewind-band {
+    to {
+      top: -1.5rem;
+    }
+  }
+
+  @keyframes rewind-tape {
+    to {
+      transform: scaleX(0);
+    }
+  }
 }
 
 /* Square off the icon strokes to match the pixel geometry. Outside @layer: Tailwind drops layered classes it cannot find in

@@ -6,7 +6,8 @@ import { useWorkspace } from '@/context/WorkspaceContext';
 import { useDirection } from '@/context/DirectionContext';
 import { SKILLS } from '@/data/about';
 import { TABS } from './CommandRail';
-import { Search, Home, Phone, Languages, Cpu, CornerDownLeft, X, type LucideIcon } from 'lucide-react';
+import { useRewindToHub } from './RewindToHub';
+import { Search, Rewind, Phone, Languages, Cpu, CornerDownLeft, X, type LucideIcon } from 'lucide-react';
 
 interface CommandItem {
   id: string;
@@ -23,6 +24,7 @@ export function CommandPalette() {
   const { commandPaletteOpen, setCommandPaletteOpen, setActiveWorkspace, openSkill } = useWorkspace();
   const { language, setLanguage, copy } = useDirection();
   const router = useRouter();
+  const rewind = useRewindToHub();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -47,6 +49,15 @@ export function CommandPalette() {
         run: () => setActiveWorkspace(id),
       }),
     ),
+    {
+      id: 'site-hub',
+      group: 'site',
+      label: copy.rewind.action,
+      hint: copy.rewind.hint,
+      keywords: 'home homepage hub rewind back الصفحة الرئيسية رجوع',
+      icon: Rewind,
+      run: rewind,
+    },
     ...SKILLS.map(
       (skill): CommandItem => ({
         id: `skill-${skill.id}`,
@@ -58,14 +69,6 @@ export function CommandPalette() {
         run: () => openSkill(skill.id),
       }),
     ),
-    {
-      id: 'site-home',
-      group: 'site',
-      ...t.home,
-      icon: Home,
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full reload, like HomeLink
-      run: () => window.location.assign(`/${language}`),
-    },
     { id: 'site-ask', group: 'site', ...t.ask, icon: Phone, run: () => router.push(`/${language}#ask`) },
     {
       id: 'language',

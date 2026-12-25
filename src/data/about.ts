@@ -179,6 +179,8 @@ interface AboutCopy {
     live: string;
     online: string;
   };
+  /** The way back to the homepage. */
+  rewind: { button: string; action: string; status: string; hint: string };
   palette: {
     title: string;
     placeholder: string;
@@ -188,7 +190,6 @@ interface AboutCopy {
     groups: Record<'tab' | 'skill' | 'site' | 'language', string>;
     tabs: Record<WorkspaceId, string>;
     skillHint: string;
-    home: { label: string; hint: string };
     ask: { label: string; hint: string };
     english: string;
     arabic: string;
@@ -270,6 +271,12 @@ export const ABOUT: Record<Language, AboutCopy> = {
       live: 'LIVE',
       online: 'ONLINE',
     },
+    rewind: {
+      button: 'Hub',
+      action: 'Rewind to Hub',
+      status: 'Rewinding to Hub',
+      hint: 'Back to the PetaByteMind homepage (Alt+H)',
+    },
     palette: {
       title: 'Command palette',
       placeholder: 'Jump to a tab, skill or page',
@@ -284,7 +291,6 @@ export const ABOUT: Record<Language, AboutCopy> = {
         network: 'Collaborations, projects, consulting and sponsorships',
       },
       skillHint: 'Show on the skill map',
-      home: { label: 'PetaByteMind home', hint: 'Back to the homepage' },
       ask: { label: 'Ask the Orange Phone', hint: 'Send a question for an upcoming video' },
       english: 'Switch to English',
       arabic: 'التبديل إلى العربية',
@@ -408,6 +414,12 @@ export const ABOUT: Record<Language, AboutCopy> = {
       live: 'LIVE',
       online: 'ONLINE',
     },
+    rewind: {
+      button: 'الرئيسية',
+      action: 'الرجوع إلى الرئيسية',
+      status: 'جاري الرجوع للرئيسية',
+      hint: 'العودة إلى صفحة PetaByteMind الرئيسية (Alt+H)',
+    },
     palette: {
       title: 'لوحة الأوامر',
       placeholder: 'انتقل إلى قسم أو مهارة أو صفحة',
@@ -422,7 +434,6 @@ export const ABOUT: Record<Language, AboutCopy> = {
         network: 'التعاون والمشاريع والاستشارات والرعاية',
       },
       skillHint: 'اعرضها على خريطة المهارات',
-      home: { label: 'الصفحة الرئيسية', hint: 'العودة إلى صفحة PetaByteMind الرئيسية' },
       ask: { label: 'اسأل الهاتف البرتقالي', hint: 'أرسل سؤالًا لفيديو قادم' },
       english: 'Switch to English',
       arabic: 'التبديل إلى العربية',

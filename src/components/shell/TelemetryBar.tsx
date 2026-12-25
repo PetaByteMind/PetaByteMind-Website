@@ -7,6 +7,7 @@ import { useDirection } from '@/context/DirectionContext';
 import type { WorkspaceId } from '@/types';
 import { Search, CheckCircle2, XCircle, Loader2, Radio, Terminal, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { RewindButton } from './RewindToHub';
 
 const PATHS: Record<WorkspaceId, string> = {
   cmd: 'overview',
@@ -26,8 +27,9 @@ export function TelemetryBar() {
   const BuildIcon = buildState === 'FAILING' ? XCircle : buildState === 'RUNNING' ? Loader2 : CheckCircle2;
 
   return (
-    <header className="w-full h-12 bg-panel border-b-2 border-edge px-3 flex items-center justify-between gap-3 text-xs font-mono select-none z-30 shrink-0">
-      <div className="flex items-center gap-3 min-w-0">
+    <header className="w-full h-12 bg-panel border-b-2 border-edge px-3 flex items-center justify-between rtl:flex-row-reverse gap-3 text-xs font-mono select-none z-30 shrink-0">
+      <div className="flex items-center rtl:flex-row-reverse gap-3 min-w-0">
+        <RewindButton />
         <div className="flex items-center gap-1.5 text-ink font-semibold min-w-0">
           <Terminal className="w-3.5 h-3.5 text-accent" />
           <span className="truncate">
