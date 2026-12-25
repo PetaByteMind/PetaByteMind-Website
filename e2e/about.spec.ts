@@ -285,7 +285,7 @@ for (const { lang, dir, other, title, headings, labels, skills, education, cvReq
       await page.goto(`/${lang}/about`);
       await openTab(page, 'network');
       await page.locator('#intake-email').fill('me@example.com');
-      await page.getByTestId('lang-toggle').click();
+      await page.getByTestId('lang-toggle').getByRole('link', { name: other === 'ar' ? 'عربي' : 'English' }).click();
       await expect(page).toHaveURL(new RegExp(`/${other}/about$`));
       await expect(page).toHaveTitle(next.title);
       await expect(page.locator('html')).toHaveAttribute('dir', next.dir);
@@ -336,12 +336,6 @@ test('Arabic: Changa for headings and labels, no letter-spacing and no system fo
     expect((await renderedFonts(page, '[data-arabic-text]')).filter((name) => name.startsWith('system:')), tab).toEqual([]);
     expect((await renderedFonts(page, '.type-label[data-arabic-text]')).filter((name) => !['Changa', 'Silkscreen'].includes(name)), tab).toEqual([]);
   }
-});
-
-test('the Arabic toggle on the English page is drawn in Changa', async ({ page }) => {
-  await page.goto('/en/about');
-  await page.evaluate(() => document.fonts.ready);
-  expect(await renderedFonts(page, '[data-testid="lang-toggle"] span')).toEqual(['Changa']);
 });
 
 test('iPhone: form fields are large enough that Safari does not zoom in', async ({ page }) => {

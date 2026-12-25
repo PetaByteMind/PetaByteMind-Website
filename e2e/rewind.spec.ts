@@ -122,7 +122,7 @@ for (const { lang, other, button, action, status, font } of LANGS) {
 
     test('goes to the homepage in the language chosen on the page', async ({ page }) => {
       await page.goto(`/${lang}/about`);
-      await page.getByTestId('lang-toggle').click();
+      await page.getByTestId('lang-toggle').locator(`a[lang="${other}"]`).click();
       await expect(page).toHaveURL(new RegExp(`/${other}/about$`));
       await page.getByTestId('rewind-to-hub').click();
       await expectHub(page, other);
@@ -150,7 +150,7 @@ for (const { lang, other, button, action, status, font } of LANGS) {
         await openFrozen(page, lang);
         await page.evaluate(() => document.fonts.ready);
         const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-        const header = await page.locator('.app-shell > header').evaluate((el) => {
+        const header = await page.getByTestId('navbar').evaluate((el) => {
           const boxes = [...el.children, ...el.firstElementChild!.children].filter((c) => (c as HTMLElement).offsetParent).map((c) => c.getBoundingClientRect());
           return { spill: el.scrollWidth - el.clientWidth, inside: boxes.every((b) => b.left >= 0 && b.right <= innerWidth) };
         });
@@ -161,7 +161,7 @@ for (const { lang, other, button, action, status, font } of LANGS) {
         await expect(rewind).toBeInViewport({ ratio: 1 });
         await expect(page.getByTestId('open-palette')).toBeInViewport({ ratio: 1 });
         const [a, b] = [(await rewind.boundingBox())!, (await page.getByTestId('open-palette').boundingBox())!];
-        expect(a.height).toBeGreaterThanOrEqual(40);
+        expect(a.height).toBeGreaterThanOrEqual(44);
         // At the side each language starts from, clear of the palette button at the other end.
         expect(lang === 'ar' ? b.x + b.width <= a.x : a.x + a.width <= b.x).toBe(true);
         const icon = (await rewind.locator('svg').boundingBox())!;
@@ -183,6 +183,8 @@ test('the Rewind button has a hard shadow, presses in by a pixel and shows the y
   const rewind = page.getByTestId('rewind-to-hub');
   await expect(rewind).toHaveCSS('border-top-width', '2px');
   await expect(rewind).toHaveCSS('box-shadow', /4px 4px 0px 0px/);
+  // The emblem comes first, then this button.
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(rewind).toBeFocused();
   await expect(rewind).toHaveCSS('outline-color', 'rgb(255, 210, 63)');
@@ -193,6 +195,6 @@ test('the Rewind button has a hard shadow, presses in by a pixel and shows the y
 
 test('the brain emblem still goes straight home, without the rewind', async ({ page }) => {
   await openFrozen(page, 'en');
-  await page.locator('aside').getByRole('link', { name: 'PetaByteMind home' }).click();
+  await page.getByTestId('navbar').getByRole('link', { name: 'PetaByteMind home' }).click();
   await expectHub(page, 'en');
 });

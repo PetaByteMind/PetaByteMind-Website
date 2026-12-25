@@ -229,132 +229,11 @@
   margin-inline: 4px;
 }
 
-/* Navbar. In normal flow, so it can never stay pinned over the page, even before scripts run. */
-.bar {
-  position: relative;
-  z-index: 10;
-  margin-top: 16px;
-}
-
-/* Scrolled: the floating emblem takes over. The bar keeps its space, so nothing shifts. */
-.bar[data-collapsed] {
-  visibility: hidden;
-}
-
-.hud {
-  display: flex;
-  align-items: center;
-  gap: 8px 24px;
-  min-height: 56px;
-  padding: 4px 16px;
-  background: rgb(var(--c-panel));
-  box-shadow: var(--bevel-panel), var(--drop-panel);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  font: 400 16px/24px var(--font-role-brand);
-}
-
-.links {
-  display: flex;
-  gap: 8px;
-  margin-inline-start: auto;
-}
-
-.links a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 12px;
-  font: 400 16px/24px var(--font-role-label);
-}
-
-.links a:hover {
-  background: rgb(var(--c-frame));
-  color: rgb(var(--c-spark));
-}
-
-/* Floating emblem menu */
-.menu:not([hidden]) {
-  animation: open 0.12s steps(3, jump-none);
-}
-
-@keyframes open {
-  from {
-    transform: translateY(-8px);
-  }
-}
-
-.menu > a,
-.menu nav a,
-.top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 44px;
-  padding-inline: 12px;
-  font: 400 16px/24px var(--font-role-label);
-  text-align: start;
-}
-
-.menu > a:hover,
-.menu nav a:hover,
-.top:hover {
-  background: rgb(var(--c-frame));
-  color: rgb(var(--c-spark));
-}
-
-.top {
-  margin-bottom: 8px;
-  border-top: 2px solid rgb(var(--c-panel));
-  color: rgb(var(--c-accent-soft));
-}
-
-.menu .lang {
-  box-shadow: none;
-}
-
-.menu .lang a {
-  flex: 1;
-}
-
-.lang {
-  display: flex;
-  flex: none;
-  box-shadow: 0 0 0 4px rgb(var(--c-frame));
-}
-
-.lang a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  min-height: 44px;
-  padding-inline: 10px;
-  background: rgb(var(--c-frame));
-  color: rgb(var(--c-accent-soft));
-  font: 400 16px/24px var(--font-role-label);
-}
-
-.lang a[lang='ar'] {
-  font: 700 18px/28px var(--font-changa), var(--font-role-body);
-}
-
-.lang a[aria-current] {
-  background: rgb(var(--c-spark));
-  color: rgb(var(--c-frame));
-}
-
 /* Hero */
 .hero {
   position: relative;
-  margin-top: -88px;
-  padding-top: 120px;
+  margin-top: -96px;
+  padding-top: 128px;
   background: url('/brand/sprites/backdrop.svg') center top / 640px 360px;
 }
 
@@ -720,10 +599,6 @@
   color: rgb(var(--c-spark));
 }
 
-[lang='ar'] .links a,
-[lang='ar'] .menu > a,
-[lang='ar'] .menu nav a,
-[lang='ar'] .top,
 [lang='ar'] .more,
 [lang='ar'] .footer .wrap {
   font: 700 18px/32px var(--font-role-display);
@@ -736,8 +611,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hop,
   .coin,
-  .meter > i,
-  .menu:not([hidden]) {
+  .meter > i {
     animation: none;
   }
 }
@@ -803,27 +677,6 @@
   }
 }
 
-@media (max-width: 900px) {
-  .links {
-    gap: 0;
-  }
-
-  .links a {
-    padding-inline: 8px;
-  }
-}
-
-@media (max-width: 760px) {
-  .wordmark {
-    display: none;
-  }
-
-  .hud {
-    gap: 8px;
-    padding-inline: 8px;
-  }
-}
-
 /* The phone is drawn on a 144px grid; 192px keeps its pixels whole on 3x screens */
 @media (max-width: 900px) and (min-resolution: 2.5dppx) {
   .phone {
@@ -833,11 +686,6 @@
 }
 
 @media (max-width: 560px) {
-  /* Four links do not fit beside the emblem. This one only scrolls to the footer, and stays in the floating menu. */
-  .links a[href='#follow'] {
-    display: none;
-  }
-
   .wrap {
     padding-inline: 16px;
   }
@@ -907,20 +755,6 @@
 }
 
 @media (max-width: 374px) {
-  .hud {
-    gap: 4px;
-    padding-inline: 4px;
-  }
-
-  .links a {
-    padding-inline: 4px;
-  }
-
-  .lang a {
-    min-width: 44px;
-    padding-inline: 4px;
-  }
-
   .pitch .plate {
     padding: 16px 8px;
   }

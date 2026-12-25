@@ -5,7 +5,7 @@ import { LANDING, SOCIAL_LINKS } from '@/data/landing';
 import { AskForm } from './AskForm';
 import { Emblem } from '@/components/ui/Emblem';
 import { HomeLink } from '@/components/ui/HomeLink';
-import { Navbar } from './Navbar';
+import { HubNavbar } from '@/components/nav/HubNavbar';
 import { PixelIcon } from './PixelIcon';
 import s from './landing.module.css';
 
@@ -29,7 +29,7 @@ export function LandingPage({ lang }: { lang: Language }) {
         {skip}
       </a>
 
-      <Navbar lang={lang} copy={nav} />
+      <HubNavbar lang={lang} copy={nav} />
 
       <main id="main">
         <section className={s.hero}>

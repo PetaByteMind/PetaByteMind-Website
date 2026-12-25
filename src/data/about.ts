@@ -173,10 +173,6 @@ interface AboutCopy {
   shell: {
     commands: string;
     openPalette: string;
-    switchLanguage: string;
-    build: string;
-    edge: string;
-    live: string;
     online: string;
   };
   /** The way back to the homepage. */
@@ -264,12 +260,8 @@ export const ABOUT: Record<Language, AboutCopy> = {
     },
     shell: {
       commands: 'Commands',
-      openPalette: 'Open the command palette (Ctrl+K)',
-      switchLanguage: 'التبديل إلى العربية',
-      build: 'BUILD',
-      edge: 'EDGE',
-      live: 'LIVE',
-      online: 'ONLINE',
+      openPalette: 'Commands: open the palette (Ctrl+K)',
+      online: 'Online now',
     },
     rewind: {
       button: 'Hub',
@@ -408,11 +400,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
     shell: {
       commands: 'الأوامر',
       openPalette: 'افتح لوحة الأوامر (Ctrl+K)',
-      switchLanguage: 'Switch to English',
-      build: 'BUILD',
-      edge: 'EDGE',
-      live: 'LIVE',
-      online: 'ONLINE',
+      online: 'متصلون الآن',
     },
     rewind: {
       button: 'الرئيسية',

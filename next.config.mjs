@@ -1,7 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
-
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 // Add the PDF at this path and rebuild: the CV tab then offers a download. Until then it offers a request button.
 const CV_PATH = '/cv/mohammed-falah-cv.pdf';
@@ -11,7 +9,7 @@ const cvUrl = existsSync(new URL(`./public${CV_PATH}`, import.meta.url)) ? CV_PA
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_APP_VERSION: version, NEXT_PUBLIC_CV_URL: cvUrl },
+  env: { NEXT_PUBLIC_CV_URL: cvUrl },
   async redirects() {
     return [
       // Arabic-first browsers land on /ar; everyone else on /en. Non-permanent so the choice stays negotiable.

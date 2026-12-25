@@ -25,6 +25,8 @@ Mohammed Falah's interactive profile: one app-like page with four tabs and a com
 3. **`03 DOSSIER` (CV & Stack)**: education, certifications, tools and the CV button.
 4. **`04 NETWORK` (Work & Collab)**: request form (Turnstile → zod → rate limit → D1 → Slack webhook), live visitor count from a Durable Object (country and Cloudflare location only, no IPs stored), and collaborators once D1 has verified members. Video questions are sent to the Orange Phone at `/[lang]#ask`.
 
+**Navbar**: the homepage and the dossier share one bar and one orange language switcher, in `src/components/nav`. On the dossier, switching language keeps the open tab.
+
 **Adding the CV**: save it as `public/cv/mohammed-falah-cv.pdf` and rebuild. The CV tab then links to it; until then it shows a button that opens the request form.
 
 ---

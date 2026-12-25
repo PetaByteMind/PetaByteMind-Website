@@ -9,7 +9,6 @@ interface DirectionContextValue {
   language: Language;
   direction: Direction;
   setLanguage: (lang: Language) => void;
-  toggleLanguage: () => void;
   /** Interface text in the current language. */
   copy: (typeof ABOUT)[Language];
 }
@@ -43,7 +42,6 @@ export function DirectionProvider({
         language,
         direction,
         setLanguage,
-        toggleLanguage: () => setLanguage(language === 'en' ? 'ar' : 'en'),
         copy: ABOUT[language],
       }}
     >

@@ -4,14 +4,11 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { Language } from '@/types';
 import type { NavCopy } from '@/data/landing';
+import page from '@/components/landing/landing.module.css';
 import { Emblem } from '@/components/ui/Emblem';
 import { HomeLink } from '@/components/ui/HomeLink';
-import s from './landing.module.css';
-
-const LANGUAGE_LINKS = [
-  { lang: 'en', label: 'EN', name: 'English' },
-  { lang: 'ar', label: 'عربي', name: 'عربي' },
-] as const;
+import { LanguageToggle, SiteBar } from './SiteBar';
+import s from './nav.module.css';
 
 /** An 80px strip at the very top of the page. Once it has scrolled away, the floating emblem replaces the full bar. */
 const SENTINEL_ID = 'page-top';
@@ -37,27 +34,18 @@ interface Props {
   copy: NavCopy;
 }
 
-export function Navbar({ lang, copy }: Props) {
+export function HubNavbar({ lang, copy }: Props) {
   const collapsed = useSyncExternalStore(subscribeToSentinel, isPastTop, () => false);
 
   return (
     <>
       <div id={SENTINEL_ID} className="pointer-events-none absolute start-0 top-0 h-20 w-px" aria-hidden="true" />
-      <header className={`${s.bar} ${s.wrap}`} data-collapsed={collapsed || undefined} data-testid="navbar">
-        <div className={s.hud}>
-          <HomeLink lang={lang} className={s.brand}>
-            <span className="border-2 border-accent">
-              <Emblem size={36} />
-            </span>
-            <span dir="ltr" className={s.wordmark}>
-              PetaByteMind
-            </span>
-          </HomeLink>
+      <header className={`${s.bar} ${page.wrap}`} data-collapsed={collapsed || undefined} data-testid="navbar">
+        <SiteBar lang={lang}>
           <nav className={s.links} aria-label={copy.label}>
             <SiteLinks lang={lang} copy={copy} />
           </nav>
-          <LanguageToggle lang={lang} />
-        </div>
+        </SiteBar>
       </header>
       {/* Mounted only while collapsed, so scrolling back to the top also closes the menu. */}
       {collapsed && <FloatingHud lang={lang} copy={copy} />}
@@ -125,7 +113,7 @@ function FloatingHud({ lang, copy }: Props) {
         <button type="button" className={s.top} onClick={backToTop}>
           <span aria-hidden="true">▲</span> {copy.top}
         </button>
-        <LanguageToggle lang={lang} onSelect={() => setOpen(false)} />
+        <LanguageToggle lang={lang} onSelect={() => setOpen(false)} testId="lang-toggle-menu" />
       </div>
     </div>
   );
@@ -139,26 +127,5 @@ function SiteLinks({ lang, copy }: Props) {
       <a href="#follow">{copy.follow}</a>
       <Link href={`/${lang}/about`}>{copy.about}</Link>
     </>
-  );
-}
-
-function LanguageToggle({ lang, onSelect }: { lang: Language; onSelect?: () => void }) {
-  return (
-    <div className={s.lang} role="group" aria-label="Language / اللغة" data-testid={onSelect ? 'lang-toggle-menu' : 'lang-toggle'}>
-      {LANGUAGE_LINKS.map((l) => (
-        <Link
-          key={l.lang}
-          href={`/${l.lang}`}
-          hrefLang={l.lang}
-          lang={l.lang}
-          scroll={false}
-          aria-label={l.name}
-          aria-current={l.lang === lang ? 'true' : undefined}
-          onClick={onSelect}
-        >
-          {l.label}
-        </Link>
-      ))}
-    </div>
   );
 }

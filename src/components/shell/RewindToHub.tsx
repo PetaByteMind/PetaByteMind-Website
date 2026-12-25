@@ -103,15 +103,13 @@ export function RewindProvider({ children }: { children: React.ReactNode }) {
 
 export function RewindButton() {
   const rewind = useRewindToHub();
-  const { direction, copy } = useDirection();
+  const { copy } = useDirection();
 
   return (
     <Button
       variant="primary"
-      // The top bar is monospaced and so always left to right; the label is not.
-      dir={direction}
       onClick={rewind}
-      className="shrink-0 !min-h-10 !px-2 !py-1 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none focus-visible:outline-offset-0 sm:!px-3"
+      className="shrink-0 !px-2 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:!px-3"
       title={copy.rewind.action}
       aria-label={copy.rewind.action}
       aria-keyshortcuts="Alt+H"
