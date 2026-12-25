@@ -69,6 +69,26 @@
   color: rgb(var(--c-spark));
 }
 
+/* Sound: the same footprint as the Commands icon beside it */
+.sfx {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: rgb(var(--c-ground));
+  border: 2px solid rgb(var(--c-edge));
+}
+
+.sfx:hover {
+  background: rgb(var(--c-panel-high));
+  border-color: rgb(var(--c-accent-soft));
+}
+
+.sfx:active {
+  transform: translate(1px, 1px);
+}
+
 /* Language switcher: orange is the language to switch to; the pressed-in dark half is the one being read. */
 .lang {
   display: flex;
@@ -126,6 +146,7 @@
 
 .menu > a,
 .menu nav a,
+.sfxRow,
 .top {
   display: flex;
   align-items: center;
@@ -139,24 +160,25 @@
 
 .menu > a:hover,
 .menu nav a:hover,
+.sfxRow:hover,
 .top:hover {
   background: rgb(var(--c-frame));
   color: rgb(var(--c-spark));
 }
 
 .top {
-  margin-bottom: 8px;
   border-top: 2px solid rgb(var(--c-panel));
   color: rgb(var(--c-accent-soft));
 }
 
 .menu .lang {
-  margin: 4px 8px 8px 4px;
+  margin: 8px 8px 8px 4px;
 }
 
 [lang='ar'] .links a,
 [lang='ar'] .menu > a,
 [lang='ar'] .menu nav a,
+[lang='ar'] .sfxRow,
 [lang='ar'] .top {
   font: 700 18px/32px var(--font-role-display);
 }
@@ -177,7 +199,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .wordmark {
     display: none;
   }
@@ -189,7 +211,8 @@
 }
 
 @media (max-width: 560px) {
-  /* Four links do not fit beside the emblem. This one only scrolls to the footer, and stays in the floating menu. */
+  /* Not every link fits beside the emblem. These two only scroll the page, and stay in the floating menu. */
+  .links a[href='#content'],
   .links a[href='#follow'] {
     display: none;
   }
@@ -200,13 +223,24 @@
   }
 }
 
-@media (max-width: 374px) {
-  .hud {
-    gap: 4px;
-    padding-inline: 4px;
+@media (max-width: 430px) {
+  .dock {
+    padding-inline: 12px;
   }
 
-  .links a {
+  .hud {
+    gap: 6px;
     padding-inline: 4px;
+  }
+}
+
+@media (max-width: 380px) {
+  .hud {
+    gap: 4px;
+  }
+
+  .lang a {
+    min-width: 40px;
+    padding-inline: 2px;
   }
 }

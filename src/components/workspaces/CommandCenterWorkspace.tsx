@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import { MissionConsole } from '@/components/hud/MissionConsole';
 import { SystemNodeGraph } from '@/components/hud/SystemNodeGraph';
 import { TelemetryInspector } from '@/components/hud/TelemetryInspector';
+import { WorkspaceFrame } from '@/components/motion/WorkspaceFrame';
 
 export function CommandCenterWorkspace() {
   const details = useRef<HTMLDivElement>(null);
@@ -19,7 +20,7 @@ export function CommandCenterWorkspace() {
   };
 
   return (
-    <div className="w-full h-full space-y-4 p-3 md:p-4 overflow-y-auto">
+    <WorkspaceFrame>
       <MissionConsole />
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         <div className="min-w-0 lg:col-span-7 xl:col-span-8">
@@ -29,6 +30,6 @@ export function CommandCenterWorkspace() {
           <TelemetryInspector headingRef={details} />
         </div>
       </div>
-    </div>
+    </WorkspaceFrame>
   );
 }

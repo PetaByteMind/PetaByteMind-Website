@@ -1,0 +1,407 @@
+/*
+ * Scroll motion for the homepage and the dossier. src/components/motion decides when; this file decides how it looks.
+ * Only transform and opacity ever animate, always in hard steps. Everything that hides or moves by itself sits inside the
+ * no-preference block, so with reduced motion the page is simply complete.
+ */
+
+/* Scroll trace */
+.trace-strip {
+  position: relative;
+  flex: none;
+  height: 8px;
+  overflow: hidden;
+  background: url('/brand/sprites/strip-off.svg') 0 0 / 96px 8px;
+  pointer-events: none;
+}
+
+.trace-strip.fixed {
+  position: fixed;
+}
+
+.trace-lit,
+.trace-lit-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.trace-lit {
+  transform: translateX(-100%);
+}
+
+[dir='rtl'] .trace-lit {
+  transform: translateX(100%);
+}
+
+.trace-lit-art {
+  background: url('/brand/sprites/strip-on.svg') 0 0 / 96px 8px;
+}
+
+.trace-spark {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  width: 8px;
+  height: 8px;
+  background: rgb(var(--c-spark));
+  border: 2px solid rgb(var(--c-paper));
+  will-change: transform;
+}
+
+/* Parallax: fixed to the screen, behind the page */
+.parallax {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.parallax > div {
+  position: absolute;
+  inset: 0 0 auto;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+
+.parallax-far {
+  background: url('/brand/sprites/parallax-far.svg') center top / 640px 360px;
+}
+
+.parallax-mid {
+  background: url('/brand/sprites/parallax-start.svg') -16px 0 / 96px 480px repeat-y,
+    url('/brand/sprites/parallax-end.svg') calc(100% + 16px) 0 / 96px 480px repeat-y;
+}
+
+/* Half size where the page margin is 24px, and pushed outwards so it never runs behind text. 240px still divides the 480px tile. */
+@media (max-width: 1023px) {
+  .parallax-mid {
+    background-position: -20px 0, calc(100% + 20px) 0;
+    background-size: 48px 240px;
+  }
+}
+
+/* Stage checkpoints, on screens with room beside the page */
+.stage-rail {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .stage-rail {
+    position: fixed;
+    inset-inline-end: 14px;
+    top: 50%;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    transform: translateY(-50%);
+  }
+}
+
+.stage-line {
+  position: absolute;
+  inset-block: 22px;
+  inset-inline-end: 20px;
+  width: 4px;
+  background: rgb(var(--c-panel));
+  box-shadow: 0 0 0 2px rgb(var(--c-frame));
+}
+
+.stage-line > span {
+  display: block;
+  height: 100%;
+  background: rgb(var(--c-accent));
+  transform: scaleY(0);
+  transform-origin: top;
+  will-change: transform;
+}
+
+.stage-link {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.stage-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: rgb(var(--c-panel));
+  border: 2px solid;
+  border-color: rgb(var(--c-accent-soft)) rgb(var(--c-accent-low)) rgb(var(--c-accent-low)) rgb(var(--c-accent-soft));
+  box-shadow: 0 0 0 2px rgb(var(--c-frame)), 3px 3px 0 2px rgb(var(--c-shade));
+  color: rgb(var(--c-paper));
+  font: 400 16px/16px var(--font-role-label);
+}
+
+.stage-link:hover .stage-node {
+  background: rgb(var(--c-panel-high));
+}
+
+.stage-link[data-lit] .stage-node {
+  background: rgb(var(--c-action));
+  border-color: rgb(var(--c-action-high)) rgb(var(--c-action-low)) rgb(var(--c-action-low)) rgb(var(--c-action-high));
+  color: rgb(var(--c-ground));
+}
+
+.stage-link[aria-current] .stage-node {
+  background: rgb(var(--c-spark));
+  border-color: rgb(var(--c-paper)) rgb(var(--c-action)) rgb(var(--c-action)) rgb(var(--c-paper));
+}
+
+/* The name: on hover and focus, or always once the margin is wide enough */
+.stage-name {
+  position: absolute;
+  inset-inline-end: 52px;
+  padding: 2px 8px;
+  background: rgb(var(--c-ground));
+  border: 2px solid rgb(var(--c-accent));
+  color: rgb(var(--c-paper));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+[lang='ar'] .stage-name {
+  font: 700 18px/28px var(--font-role-display);
+}
+
+.stage-link:hover .stage-name,
+.stage-link:focus-visible .stage-name {
+  opacity: 1;
+}
+
+@media (min-width: 1600px) {
+  .stage-name {
+    opacity: 1;
+  }
+}
+
+/* Charge bar under the floating emblem: nine cells of 4px */
+.brain-charge {
+  display: block;
+  width: 40px;
+  height: 8px;
+  overflow: hidden;
+  background: rgb(var(--c-shade));
+  border: 2px solid rgb(var(--c-frame));
+}
+
+.brain-charge > span {
+  display: block;
+  width: 36px;
+  height: 100%;
+  background: linear-gradient(90deg, rgb(var(--c-accent)) 75%, transparent 0) 0 0 / 4px 100%;
+  transform: translateX(-100%);
+  will-change: transform;
+}
+
+[dir='rtl'] .brain-charge > span {
+  transform: translateX(100%);
+}
+
+.brain-charge[data-full] > span {
+  background-image: linear-gradient(90deg, rgb(var(--c-spark)) 75%, transparent 0);
+}
+
+/* Split bar made of ten blocks */
+.cells {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  padding: 2px;
+  background: rgb(var(--c-well));
+  border: 2px solid rgb(var(--c-edge));
+}
+
+.cells > i {
+  flex: 1;
+}
+
+/* One-shot extras are invisible until they play, and again afterwards */
+.xp-pop {
+  position: absolute;
+  z-index: 5;
+  height: 32px;
+  pointer-events: none;
+}
+
+.xp-pop > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  visibility: hidden;
+}
+
+.xp-tag {
+  padding: 0 6px;
+  background: rgb(var(--c-ground));
+  border: 2px solid rgb(var(--c-spark));
+  color: rgb(var(--c-spark));
+  font: 400 16px/20px var(--font-role-label);
+  white-space: nowrap;
+}
+
+.signal {
+  position: absolute;
+  top: 24px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.signal > path {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal][data-state='wait'],
+  .cells[data-state='wait'] > i {
+    opacity: 0;
+  }
+
+  [data-reveal][data-state='play'] {
+    animation: lock-in 260ms steps(5) calc(var(--i, 0) * 60ms) backwards;
+  }
+
+  @keyframes lock-in {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+  }
+
+  /* Corner bolts glint once as their panel locks in */
+  .bolt::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    background: rgb(var(--c-spark));
+    opacity: 0;
+  }
+
+  i.bolt::after {
+    inset: -8px;
+  }
+
+  [data-reveal][data-state='play'] .bolt::after {
+    animation: glint 420ms step-end 200ms;
+  }
+
+  @keyframes glint {
+    0%,
+    50% {
+      opacity: 1;
+    }
+
+    25%,
+    75% {
+      opacity: 0;
+    }
+  }
+
+  .cells[data-state='play'] > i {
+    animation: cell-on 50ms step-end calc(var(--i) * 50ms) backwards;
+  }
+
+  @keyframes cell-on {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .stage-link[aria-current] .stage-node::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border: 4px solid rgb(var(--c-spark));
+    opacity: 0;
+    animation: stage-pulse 320ms steps(4);
+  }
+
+  @keyframes stage-pulse {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.4);
+    }
+  }
+
+  .xp-pop[data-state='play'] > span {
+    animation: xp-rise 900ms steps(6);
+  }
+
+  @keyframes xp-rise {
+    from {
+      visibility: visible;
+      transform: translate3d(0, 16px, 0);
+    }
+
+    70% {
+      opacity: 1;
+      transform: translate3d(0, -32px, 0);
+    }
+
+    to {
+      visibility: visible;
+      opacity: 0;
+      transform: translate3d(0, -40px, 0);
+    }
+  }
+
+  [data-once='ring'][data-state='play'] img {
+    animation: ring 720ms step-end;
+  }
+
+  @keyframes ring {
+    0%,
+    16%,
+    32%,
+    56%,
+    72% {
+      transform: translate3d(-4px, 0, 0);
+    }
+
+    8%,
+    24%,
+    40%,
+    64%,
+    80% {
+      transform: translate3d(4px, 0, 0);
+    }
+
+    48%,
+    88% {
+      transform: none;
+    }
+  }
+
+  [data-once='ring'][data-state='play'] .signal > path {
+    animation: signal 360ms step-end 2;
+  }
+
+  [data-once='ring'][data-state='play'] .signal > path + path {
+    animation-delay: 120ms;
+  }
+
+  @keyframes signal {
+    0% {
+      opacity: 1;
+    }
+
+    60% {
+      opacity: 0;
+    }
+  }
+}

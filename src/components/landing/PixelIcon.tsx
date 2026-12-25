@@ -44,12 +44,12 @@ const ICONS = {
   ],
 } as const;
 
-const PATHS = Object.fromEntries(
-  Object.entries(ICONS).map(([name, rows]) => [
-    name,
-    rows.flatMap((row, y) => [...row.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join(''),
-  ]),
-);
+/** Turns rows of `#` pixels into one SVG path. */
+export function pixelPath(rows: readonly string[]) {
+  return rows.flatMap((row, y) => [...row.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`)).join('');
+}
+
+const PATHS = Object.fromEntries(Object.entries(ICONS).map(([name, rows]) => [name, pixelPath(rows)]));
 
 export function PixelIcon({ name }: { name: keyof typeof ICONS }) {
   return (

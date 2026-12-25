@@ -41,9 +41,9 @@ const VIEWPORTS = [
 function spills(page: Page) {
   return page.evaluate(() => {
     const main = document.querySelector('main')!.getBoundingClientRect();
-    const scroller = document.querySelector('main > div')!;
+    const scroller = document.querySelector('[data-testid="workspace-scroller"]')!;
     const out = [...document.querySelectorAll<HTMLElement>('.app-shell *')]
-      .filter((el) => !el.matches('input[name="website"], [data-testid="turnstile"] *, svg *') && el.offsetParent !== null)
+      .filter((el) => !el.matches('input[name="website"], [data-testid="turnstile"] *, [data-clipped] *, svg *') && el.offsetParent !== null)
       .filter((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width) return false;

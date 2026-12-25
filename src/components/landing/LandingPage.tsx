@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Language } from '@/types';
@@ -5,6 +6,8 @@ import { LANDING, SOCIAL_LINKS } from '@/data/landing';
 import { AskForm } from './AskForm';
 import { Emblem } from '@/components/ui/Emblem';
 import { HomeLink } from '@/components/ui/HomeLink';
+import { HubMotion } from '@/components/motion/HubMotion';
+import { XpPop } from '@/components/motion/XpPop';
 import { HubNavbar } from '@/components/nav/HubNavbar';
 import { PixelIcon } from './PixelIcon';
 import s from './landing.module.css';
@@ -17,11 +20,21 @@ function Sprite({ name, size, className }: { name: string; size: number; classNa
 }
 
 function Corners() {
-  return [0, 1, 2, 3].map((i) => <i key={i} className={s.corner} aria-hidden="true" />);
+  return [0, 1, 2, 3].map((i) => <i key={i} className={`bolt ${s.corner}`} aria-hidden="true" />);
+}
+
+/** Two arcs of signal beside the ringing phone, bulging to the right. */
+function Signal({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 8 16" width={32} height={64} shapeRendering="crispEdges" aria-hidden="true" className={`signal ${className}`}>
+      <path className="fill-accent" d="M0 4h1v1h-1zM1 5h1v1h-1zM2 6h1v4h-1zM1 10h1v1h-1zM0 11h1v1h-1z" />
+      <path className="fill-action" d="M3 1h1v1h-1zM4 2h1v2h-1zM5 4h1v2h-1zM6 6h1v4h-1zM5 10h1v2h-1zM4 12h1v2h-1zM3 14h1v1h-1z" />
+    </svg>
+  );
 }
 
 export function LandingPage({ lang }: { lang: Language }) {
-  const { skip, nav, hero, host, hub, ask, social } = LANDING[lang];
+  const { skip, nav, stages, hero, host, hub, ask, social } = LANDING[lang];
 
   return (
     <div className={s.page}>
@@ -30,9 +43,10 @@ export function LandingPage({ lang }: { lang: Language }) {
       </a>
 
       <HubNavbar lang={lang} copy={nav} />
+      <HubMotion lang={lang} copy={stages} />
 
       <main id="main">
-        <section className={s.hero}>
+        <section className={s.hero} id="hero">
           <div className={s.wrap}>
             <div className={s.pitch}>
               <p className={s.stage}>
@@ -54,7 +68,7 @@ export function LandingPage({ lang }: { lang: Language }) {
             </div>
 
             <div className={s.host}>
-              <div className={s.frame}>
+              <div className={s.frame} data-reveal="portrait">
                 <Corners />
                 {/* Drawn at its exact pixel size, so the optimizer must not resample or re-encode it. */}
                 <Image src="/brand/portrait.png" width={416} height={384} alt={host.portraitAlt} preload unoptimized />
@@ -65,8 +79,8 @@ export function LandingPage({ lang }: { lang: Language }) {
                   <p>{host.role}</p>
                 </div>
               </div>
-              <dl className={s.stats} data-testid="stats">
-                {host.stats.map((stat) => (
+              <dl className={s.stats} data-testid="stats" data-reveal="stats">
+                {host.stats.map((stat, i) => (
                   <div key={stat.label}>
                     <div className={s.row}>
                       <dt>{stat.label}</dt>
@@ -74,7 +88,7 @@ export function LandingPage({ lang }: { lang: Language }) {
                         <bdi>{stat.value}</bdi>
                       </dd>
                     </div>
-                    <div className={`${s.meter} ${BAR_TONE[stat.tone]}`} aria-hidden="true">
+                    <div className={`${s.meter} ${BAR_TONE[stat.tone]}`} aria-hidden="true" data-fill={stat.tone + i}>
                       <i style={{ width: `${stat.fill}%` }} />
                     </div>
                   </div>
@@ -96,13 +110,14 @@ export function LandingPage({ lang }: { lang: Language }) {
 
         <section className={`${s.hub} scroll-mt-20`} id="content">
           <div className={s.wrap}>
-            <header>
+            <header data-reveal="content">
+              <XpPop id="content" sprite="hex-coin" className="-top-9 end-0" />
               <h2 className={s.big}>{hub.title}</h2>
               <p>{hub.lead}</p>
             </header>
             <div className={s.cards}>
-              {hub.cards.map((card) => (
-                <article key={card.title} className={s.window}>
+              {hub.cards.map((card, i) => (
+                <article key={card.title} className={s.window} data-reveal={`card-${i}`} style={{ '--i': i } as CSSProperties}>
                   <h3 className={s.windowBar}>{card.title}</h3>
                   <div className={s.scene}>
                     <Sprite name={card.sprite} size={96} />
@@ -121,9 +136,15 @@ export function LandingPage({ lang }: { lang: Language }) {
 
         <section className={`${s.ask} scroll-mt-20`} id="ask">
           <div className={s.wrap}>
-            <div className={s.frame}>
+            <div className={s.frame} data-reveal="ask">
               <Corners />
-              <Sprite name="orange-phone" size={288} className={s.phone} />
+              <div className={s.handset} data-once="ring" data-sfx="phoneRing" data-testid="handset">
+                <Signal className="-start-9 -scale-x-100 rtl:scale-x-100" />
+                <Sprite name="orange-phone" size={288} className={s.phone} />
+                <Signal className="-end-9 rtl:-scale-x-100" />
+                {/* The handset is never mirrored, so the free space under its speech bubble is always on the right. */}
+                <XpPop id="ask" sprite="spark" className="-right-6 bottom-2 min-[901px]:right-0" />
+              </div>
               <div>
                 <h2 className={s.big}>{ask.title}</h2>
                 <p className={s.prose}>{ask.lead}</p>

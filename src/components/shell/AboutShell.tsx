@@ -34,7 +34,7 @@ export function AboutShell() {
     >
       <AboutNavbar />
 
-      <div className="flex-1 min-h-0 flex flex-row overflow-hidden relative border-t-2 border-edge">
+      <div className="flex-1 min-h-0 flex flex-row overflow-hidden relative">
         <CommandRail />
         <main className="flex-1 min-w-0 h-full overflow-hidden bg-ground flex flex-col relative">
           <Workspace />

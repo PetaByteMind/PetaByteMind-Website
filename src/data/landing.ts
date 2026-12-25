@@ -28,6 +28,7 @@ interface Stat {
 interface LandingCopy {
   skip: string;
   nav: NavCopy;
+  stages: StageCopy;
   hero: { stage: string; title: string; lead: string; ask: string; explore: string };
   host: { name: string; role: string; portraitAlt: string; dossier: string; stats: readonly Stat[] };
   hub: {
@@ -49,6 +50,12 @@ export interface NavCopy {
   menu: string;
   home: string;
   top: string;
+}
+
+export interface StageCopy {
+  label: string;
+  /** Hero, content, ask and links, in page order. */
+  names: readonly [string, string, string, string];
 }
 
 export interface AskCopy {
@@ -73,6 +80,7 @@ export const LANDING: Record<Language, LandingCopy> = {
     skip: 'Skip to content',
     nav: { label: 'Main', content: 'Hub', ask: 'Ask', follow: 'Follow', about: 'About', menu: 'PetaByteMind menu', home: 'Home',
       top: 'Back to top' },
+    stages: { label: 'Stages', names: ['Hero', 'Content', 'Ask', 'Links'] },
     hero: {
       stage: 'Stage 01 // PetaByteMind',
       title: 'Where engineering meets infinite curiosity',
@@ -138,6 +146,7 @@ export const LANDING: Record<Language, LandingCopy> = {
     skip: 'انتقل إلى المحتوى',
     nav: { label: 'الرئيسية', content: 'المحتوى', ask: 'اسأل', follow: 'تابعنا', about: 'من أنا', menu: 'قائمة PetaByteMind', home: 'الرئيسية',
       top: 'العودة إلى الأعلى' },
+    stages: { label: 'المراحل', names: ['البداية', 'المحتوى', 'اسأل', 'الروابط'] },
     hero: {
       stage: 'المرحلة 01 // بيتابايت مايند',
       title: 'حيث تلتقي الهندسة بفضول لا حدود له',

@@ -10,6 +10,8 @@ import { ReticleCorner } from '@/components/hud/ReticleCorner';
 import { Button, buttonClass } from '@/components/ui/Button';
 import { TagList } from '@/components/ui/Tag';
 import { WorkspaceHeader } from './WorkspaceHeader';
+import { XpPop } from '@/components/motion/XpPop';
+import { WorkspaceFrame } from '@/components/motion/WorkspaceFrame';
 
 const STATUS_TONE: Record<ProjectStatus, string> = {
   live: 'bg-success text-ground border-success',
@@ -22,14 +24,15 @@ export function VaultWorkspace() {
   const { copy } = useDirection();
 
   return (
-    <div className="w-full h-full space-y-4 p-3 md:p-4 overflow-y-auto">
+    <WorkspaceFrame>
       <WorkspaceHeader code={copy.nav.vault.code} title={copy.vault.title} lead={copy.vault.lead} sprite="circuit-block" />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="relative grid gap-4 xl:grid-cols-2">
+        <XpPop id="projects" sprite="hex-coin" className="end-3 -top-6" />
         {PROJECTS.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
       </div>
-    </div>
+    </WorkspaceFrame>
   );
 }
 
@@ -48,6 +51,7 @@ function ProjectCard({ project }: { project: Project }) {
     <article
       ref={ref}
       data-testid={`project-${project.id}`}
+      data-reveal={project.id}
       className={`relative flex scroll-m-3 flex-col border-2 bg-ground ${focused ? 'border-spark shadow-pixel' : 'border-edge'}`}
     >
       <ReticleCorner position="top-left" />
@@ -82,8 +86,11 @@ function ProjectCard({ project }: { project: Project }) {
                 {t.software} <bdi className="text-accent-soft">{project.split.software}%</bdi>
               </span>
             </div>
-            <div className="flex h-4 border-2 border-edge bg-accent" aria-hidden="true">
-              <span className="bg-action" style={{ width: `${project.split.hardware}%` }} />
+            {/* One block for every 10% */}
+            <div className="cells" aria-hidden="true" data-fill={`split-${project.id}`} data-testid="split-bar">
+              {Array.from({ length: 10 }, (_, i) => (
+                <i key={i} className={i * 10 < project.split!.hardware ? 'bg-action' : 'bg-accent'} style={{ '--i': i } as React.CSSProperties} />
+              ))}
             </div>
           </div>
         )}

@@ -23,7 +23,7 @@ export function TelemetryInspector({ headingRef }: { headingRef?: React.Ref<HTML
   const projects = PROJECTS.filter((p) => skill.projects.includes(p.id));
 
   return (
-    <Panel className="flex h-full flex-col gap-4 p-4" data-testid="skill-inspector">
+    <Panel className="flex h-full flex-col gap-4 p-4" data-testid="skill-inspector" data-reveal="inspector">
       <ReticleCorner position="top-left" />
       <ReticleCorner position="bottom-right" />
 

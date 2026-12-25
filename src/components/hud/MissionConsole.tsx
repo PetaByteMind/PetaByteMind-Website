@@ -16,7 +16,7 @@ export function MissionConsole() {
   const t = copy.overview;
 
   return (
-    <Panel data-testid="mission-console">
+    <Panel data-testid="mission-console" data-reveal="mission">
       <ReticleCorner position="top-left" />
       <ReticleCorner position="top-right" />
 

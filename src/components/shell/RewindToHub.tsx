@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { useDirection } from '@/context/DirectionContext';
 import { Button } from '@/components/ui/Button';
 import { ReticleCorner } from '@/components/hud/ReticleCorner';
+import { playSfxFromGesture } from '@/lib/arcadeSfx';
 
 /** Matches the .rewind-* animations in globals.css. */
 const REWIND_MS = 320;
@@ -41,6 +42,7 @@ export function RewindProvider({ children }: { children: React.ReactNode }) {
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return go();
     setRewinding(true);
+    playSfxFromGesture('rewind');
     timer.current = window.setTimeout(go, REWIND_MS);
   };
 
@@ -109,7 +111,7 @@ export function RewindButton() {
     <Button
       variant="primary"
       onClick={rewind}
-      className="shrink-0 !px-2 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:!px-3"
+      className="shrink-0 !px-1 min-[381px]:!px-2 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none sm:!px-3"
       title={copy.rewind.action}
       aria-label={copy.rewind.action}
       aria-keyshortcuts="Alt+H"

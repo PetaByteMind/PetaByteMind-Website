@@ -27,6 +27,10 @@ Mohammed Falah's interactive profile: one app-like page with four tabs and a com
 
 **Navbar**: the homepage and the dossier share one bar and one orange language switcher, in `src/components/nav`. On the dossier, switching language keeps the open tab.
 
+**Scroll motion**: `src/components/motion` decides when things move and `src/app/motion.css` decides how. Mark an element with `data-reveal="key"` to lock it in on scroll, `data-fill="key"` for a segmented bar, or `data-once="key"` for a one-shot extra. Content is visible in the HTML and only hidden by script while it is still below the screen, so nothing can get stuck. Reduced motion turns all of it off except the progress trace.
+
+**Sound effects**: `src/lib/arcadeSfx.ts` synthesises them with Web Audio (no files). They are off until the visitor presses the speaker button.
+
 **Adding the CV**: save it as `public/cv/mohammed-falah-cv.pdf` and rebuild. The CV tab then links to it; until then it shows a button that opens the request form.
 
 ---

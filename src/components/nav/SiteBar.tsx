@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { Language } from '@/types';
 import { Emblem } from '@/components/ui/Emblem';
 import { HomeLink } from '@/components/ui/HomeLink';
+import { SfxToggle } from './SfxToggle';
 import s from './nav.module.css';
 
 const LANGUAGES = [
@@ -20,7 +21,7 @@ interface ToggleProps {
   testId?: string;
 }
 
-/** The one top bar, on the homepage and the dossier: emblem and name, the page's own controls, then the language. */
+/** The one top bar, on the homepage and the dossier: emblem and name, the page's own controls, sound, then the language. */
 export function SiteBar({ children, ...toggle }: ToggleProps & { children: ReactNode }) {
   return (
     <div className={s.hud}>
@@ -33,6 +34,7 @@ export function SiteBar({ children, ...toggle }: ToggleProps & { children: React
         </span>
       </HomeLink>
       {children}
+      <SfxToggle lang={toggle.lang} />
       <LanguageToggle {...toggle} />
     </div>
   );

@@ -31,7 +31,7 @@ async function overflowing(page: Page) {
   return page.evaluate(() => {
     const width = document.documentElement.clientWidth;
     const out = [...document.querySelectorAll<HTMLElement>('body *')]
-      .filter((el) => !el.matches('a[href="#main"]:first-child, script, next-route-announcer'))
+      .filter((el) => !el.matches('a[href="#main"]:first-child, script, next-route-announcer, [data-clipped] *'))
       .filter((el) => {
         const r = el.getBoundingClientRect();
         const spills = getComputedStyle(el).display !== 'inline' && el.scrollWidth > el.clientWidth + 1;

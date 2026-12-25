@@ -7,6 +7,8 @@ import type { NavCopy } from '@/data/landing';
 import page from '@/components/landing/landing.module.css';
 import { Emblem } from '@/components/ui/Emblem';
 import { HomeLink } from '@/components/ui/HomeLink';
+import { BrainCharge } from '@/components/motion/BrainCharge';
+import { SfxToggle } from './SfxToggle';
 import { LanguageToggle, SiteBar } from './SiteBar';
 import s from './nav.module.css';
 
@@ -91,13 +93,14 @@ function FloatingHud({ lang, copy }: Props) {
       <button
         ref={button}
         type="button"
-        className="pointer-events-auto grid size-12 place-items-center border-2 border-accent bg-ground shadow-pixel hover:border-accent-soft active:translate-x-1 active:translate-y-1 active:shadow-none"
+        className="pointer-events-auto grid w-12 justify-items-center gap-1 border-2 py-1 border-accent bg-ground shadow-pixel hover:border-accent-soft active:translate-x-1 active:translate-y-1 active:shadow-none"
         aria-expanded={open}
         aria-controls="brain-menu"
         aria-label={copy.menu}
         onClick={() => setOpen(!open)}
       >
         <Emblem size={36} />
+        <BrainCharge rtl={lang === 'ar'} />
       </button>
       <div
         id="brain-menu"
@@ -113,6 +116,7 @@ function FloatingHud({ lang, copy }: Props) {
         <button type="button" className={s.top} onClick={backToTop}>
           <span aria-hidden="true">▲</span> {copy.top}
         </button>
+        <SfxToggle lang={lang} row />
         <LanguageToggle lang={lang} onSelect={() => setOpen(false)} testId="lang-toggle-menu" />
       </div>
     </div>
