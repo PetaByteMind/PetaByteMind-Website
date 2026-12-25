@@ -46,21 +46,22 @@
   --bevel-hud: 0 0 0 4px rgb(var(--c-frame)), 0 0 0 8px rgb(var(--c-accent)), 0 0 0 12px rgb(var(--c-frame));
   --drop-panel: 8px 8px 0 8px rgb(var(--c-shade));
   --drop-button: 4px 4px 0 4px rgb(var(--c-shade));
-  --drop-text: 4px 4px 0 rgb(var(--c-shade));
+  --drop-text: 2px 2px 0 rgb(var(--c-well));
 
   /*
-   * Font roles; the Arabic page swaps the display face below. Latin-only families are named directly because
-   * the next/font variables append an Arial-based fallback, which would claim Arabic text before Plex does.
+   * Font roles; the Arabic page swaps the display face below. Silkscreen and JetBrains Mono have no Arabic letters, and
+   * their next/font variables end in an Arial-based fallback that would draw Arabic before Plex could. So those two are
+   * named directly.
    */
-  --font-role-brand: 'Press Start 2P', monospace; /* wordmark and numerals, both languages */
-  --font-role-display: 'Press Start 2P', 'Silkscreen', monospace;
+  --font-role-brand: var(--font-press-start), monospace; /* wordmark and numerals, both languages */
+  --font-role-display: var(--font-press-start), var(--font-silkscreen), monospace;
   --font-role-label: 'Silkscreen', var(--font-plex-arabic), sans-serif;
   --font-role-body: var(--font-plex-arabic), 'Segoe UI', sans-serif;
   --font-role-mono: 'JetBrains Mono', var(--font-plex-arabic), monospace;
 }
 
 :root[lang='ar'] {
-  --font-role-display: 'Handjet', var(--font-plex-arabic), sans-serif;
+  --font-role-display: var(--font-handjet), var(--font-plex-arabic), sans-serif;
 }
 
 @layer base {

@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { renderedFonts } from './fonts';
 
 const LANGS = [
-  { lang: 'en', dir: 'ltr', title: 'Where engineering meets infinite curiosity', ask: 'The orange phone is on', host: 'Mohammed Falah', video: 'Mohammed could answer it in an upcoming video.', menu: 'PetaByteMind menu', links: ['Hub', 'Ask', 'Follow'], top: 'Back to top' },
-  { lang: 'ar', dir: 'rtl', title: 'حيث تلتقي الهندسة بفضول لا حدود له', ask: 'الهاتف البرتقالي بانتظارك', host: 'محمد فلاح', video: 'وقد يجيب عنه محمد في أحد الفيديوهات القادمة.', menu: 'قائمة PetaByteMind', links: ['المحتوى', 'اسأل', 'تابعنا'], top: 'العودة إلى الأعلى' },
+  { lang: 'en', dir: 'ltr', title: 'Where engineering meets infinite curiosity', ask: 'The orange phone is on', host: 'Mohammed Falah', video: 'Mohammed could answer it in an upcoming video.', menu: 'PetaByteMind menu', links: ['Hub', 'Ask', 'Follow'], top: 'Back to top', empty: 'Write your question first, then press send.', profiles: ['LinkedIn', 'GitHub', 'YouTube', 'Instagram', 'TikTok', 'X', 'Facebook', 'WhatsApp'] },
+  { lang: 'ar', dir: 'rtl', title: 'حيث تلتقي الهندسة بفضول لا حدود له', ask: 'الهاتف البرتقالي بانتظارك', host: 'محمد فلاح', video: 'وقد يجيب عنه محمد في أحد الفيديوهات القادمة.', menu: 'قائمة PetaByteMind', links: ['المحتوى', 'اسأل', 'تابعنا'], top: 'العودة إلى الأعلى', empty: 'اكتب سؤالك أولًا، ثم اضغط إرسال.', profiles: ['لينكدإن', 'جيت هاب', 'يوتيوب', 'إنستغرام', 'تيك توك', 'X', 'فيسبوك', 'واتساب'] },
 ] as const;
 
 const VIEWPORTS = [
@@ -40,7 +41,7 @@ async function overflowing(page: Page) {
   });
 }
 
-for (const { lang, dir, title, ask, host, video, menu, links, top } of LANGS) {
+for (const { lang, dir, title, ask, host, video, menu, links, top, empty, profiles } of LANGS) {
   test.describe(`homepage /${lang}`, () => {
     test('is server-rendered in the right language and direction', async ({ request }) => {
       const html = await (await request.get(`/${lang}`)).text();
@@ -61,6 +62,7 @@ for (const { lang, dir, title, ask, host, video, menu, links, top } of LANGS) {
       await expect(page.getByRole('heading', { level: 2, name: host })).toBeVisible();
       await expect(page.getByRole('heading', { level: 2, name: ask })).toBeVisible();
       await expect(page.locator('#content article')).toHaveCount(3);
+      await expect(page.locator('#content article').nth(2).locator('img')).toHaveAttribute('src', /video-monitor\.svg$/);
       await expect(page.getByTestId('stats').locator('dt')).toHaveCount(6);
       await expect(page.locator('html')).toHaveCSS('direction', dir);
 
@@ -74,12 +76,73 @@ for (const { lang, dir, title, ask, host, video, menu, links, top } of LANGS) {
       expect(errors).toEqual([]);
     });
 
+    test('draws display text in the pixel font and reading text in Plex', async ({ page }) => {
+      await page.goto(`/${lang}`);
+      await page.evaluate(() => document.fonts.ready);
+      const heading = lang === 'ar' ? 'Handjet' : 'Press Start 2P';
+      const label = lang === 'ar' ? 'Handjet' : 'Silkscreen';
+      for (const selector of ['h1', '#content h2', '#ask h2', 'main h2', '#content h3', '.scroll-mt-20 a[target]:has(svg)', 'main a[href="#ask"]:not(article a)']) {
+        expect(await renderedFonts(page, selector), selector).toEqual([heading]);
+      }
+      for (const selector of ['header nav a', '#ask label', 'dt', '[data-testid="social-links"] a']) {
+        expect(await renderedFonts(page, selector), selector).toEqual([label]);
+      }
+      for (const selector of ['#content article p', '#ask p:not(:empty)', '#question']) {
+        expect(await renderedFonts(page, selector), selector).toEqual(['IBM Plex Sans Arabic']);
+      }
+    });
+
+    test('stat bars fill from the reading start', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${lang}`);
+      const gaps = await page.getByTestId('stats').locator('i').evaluateAll((bars) =>
+        bars.map((bar) => {
+          const fill = bar.getBoundingClientRect();
+          const track = bar.parentElement!.getBoundingClientRect();
+          const border = 4;
+          return { left: fill.left - track.left - border, right: track.right - border - fill.right };
+        }),
+      );
+      expect(gaps).toHaveLength(6);
+      // Level is 99 of 100, so its small gap shows which side the bar grows towards.
+      const [level] = gaps;
+      const [start, end] = dir === 'rtl' ? [level.right, level.left] : [level.left, level.right];
+      expect(start).toBeCloseTo(0, 1);
+      expect(end).toBeGreaterThan(1);
+    });
+
+    test('pressing send with no question explains what to do instead of leaving', async ({ page, context }) => {
+      await page.goto(`/${lang}`);
+      const alert = page.locator('#question-error');
+      const send = page.locator('#ask a[href^="https://wa.me/"]');
+      await expect(alert).toBeEmpty();
+      await send.click();
+      await expect(alert).toHaveText(empty);
+      await expect(page.locator('#question')).toBeFocused();
+      await expect(page.locator('#question')).toHaveAttribute('aria-invalid', 'true');
+      expect(context.pages()).toHaveLength(1);
+      await page.locator('#question').fill('SQL?');
+      await expect(alert).toBeEmpty();
+    });
+
+    test('question form shares one edge on desktop and is centred on mobile', async ({ page }) => {
+      const parts = '#ask h2, #ask p:not(:empty), #ask label, #question, #ask a[href^="https://wa.me/"]';
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.goto(`/${lang}`);
+      const edges = await page.locator(parts).evaluateAll((els, rtl) => els.map((el) => Math.round(el.getBoundingClientRect()[rtl ? 'right' : 'left'])), dir === 'rtl');
+      expect(new Set(edges).size, edges.join()).toBe(1);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(page.locator('#ask h2')).toHaveCSS('text-align', 'center');
+    });
+
     test('footer links to all 8 official profiles, in order', async ({ page }) => {
       await page.goto(`/${lang}`);
       const links = page.getByTestId('social-links').getByRole('link');
       await expect(links).toHaveCount(SOCIAL.length);
       for (const [i, href] of SOCIAL.entries()) {
         await expect(links.nth(i)).toBeVisible();
+        await expect(links.nth(i)).toHaveText(profiles[i]);
+        await expect(links.nth(i)).toHaveCSS('text-decoration-line', 'none');
         await expect(links.nth(i)).toHaveAttribute('href', href);
         await expect(links.nth(i)).toHaveAttribute('target', '_blank');
         await expect(links.nth(i)).toHaveAttribute('rel', /noopener/);
@@ -103,7 +166,7 @@ for (const { lang, dir, title, ask, host, video, menu, links, top } of LANGS) {
       expect(text).not.toMatch(/\blive\b|stream|بث|مباشر/i);
     });
 
-    for (const vp of [VIEWPORTS[1], VIEWPORTS[4]]) {
+    for (const vp of [VIEWPORTS[1], { name: 'desktop', width: 1280, height: 800 }]) {
       test(`scrolling swaps the navbar for the floating emblem: ${vp.name}`, async ({ page }) => {
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto(`/${lang}`);
@@ -114,6 +177,17 @@ for (const { lang, dir, title, ask, host, video, menu, links, top } of LANGS) {
         const scrollTo = (y: number) => page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
 
         await scrollTo(79);
+        await expect(navbar).toBeVisible();
+        await expect(hud).toHaveCount(0);
+
+        // A real wheel scroll of 300px, then back to the very top.
+        await page.mouse.move(vp.width / 2, vp.height / 2);
+        await page.mouse.wheel(0, 221);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+        await expect(navbar).toBeHidden();
+        await expect(button).toBeVisible();
+        await button.click({ trial: true });
+        await scrollTo(0);
         await expect(navbar).toBeVisible();
         await expect(hud).toHaveCount(0);
 
@@ -205,6 +279,24 @@ test('language toggle switches direction, URL and text, and keeps the unsent que
   await expect(page.getByRole('heading', { level: 1, name: LANGS[0].title })).toBeVisible();
 });
 
+test('the full navbar never stays pinned, even without JavaScript', async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto('/ar#ask');
+  await expect(page.getByTestId('navbar')).not.toBeInViewport();
+  await ctx.close();
+});
+
+test('coins bob in steps', async ({ page }) => {
+  await page.goto('/en');
+  const coins = page.locator('img[src$="hex-coin.svg"]');
+  await expect(coins).toHaveCount(2);
+  for (const coin of await coins.all()) {
+    await expect(coin).toHaveCSS('animation-timing-function', 'steps(2)');
+    await expect(coin).not.toHaveCSS('animation-name', 'none');
+  }
+});
+
 test('floating menu switches language in place', async ({ page }) => {
   await page.goto('/en#ask');
   await page.getByRole('button', { name: LANGS[0].menu }).click();
@@ -221,6 +313,7 @@ test('reduced motion: no menu animation and an instant return to the top', async
   await page.goto('/en#ask');
   await page.getByRole('button', { name: LANGS[0].menu }).click();
   await expect(page.locator('#brain-menu')).toHaveCSS('animation-name', 'none');
+  for (const moving of await page.locator('main [aria-hidden] img, dl i').all()) await expect(moving).toHaveCSS('animation-name', 'none');
   await page.getByRole('button', { name: LANGS[0].top }).click();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await ctx.close();

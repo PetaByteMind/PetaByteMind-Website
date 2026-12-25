@@ -12,12 +12,23 @@ const LANGUAGE_LINKS = [
   { lang: 'ar', label: 'عربي', name: 'عربي' },
 ] as const;
 
-/** From this scroll offset the full bar gives way to the floating emblem. */
-const COLLAPSE_AT = 80;
+/** An 80px strip at the very top of the page. Once it has scrolled away, the floating emblem replaces the full bar. */
+const SENTINEL_ID = 'page-top';
 
-function subscribeToScroll(notify: () => void) {
-  window.addEventListener('scroll', notify, { passive: true });
-  return () => window.removeEventListener('scroll', notify);
+function subscribeToSentinel(notify: () => void) {
+  const observer = new IntersectionObserver(notify);
+  observer.observe(document.getElementById(SENTINEL_ID)!);
+  // Capture hears scrolling inside any wrapper too, not only the window.
+  document.addEventListener('scroll', notify, { capture: true, passive: true });
+  return () => {
+    observer.disconnect();
+    document.removeEventListener('scroll', notify, { capture: true });
+  };
+}
+
+function isPastTop() {
+  const sentinel = document.getElementById(SENTINEL_ID);
+  return !!sentinel && sentinel.getBoundingClientRect().bottom <= 0;
 }
 
 interface Props {
@@ -26,15 +37,20 @@ interface Props {
 }
 
 export function Navbar({ lang, copy }: Props) {
-  const collapsed = useSyncExternalStore(subscribeToScroll, () => window.scrollY >= COLLAPSE_AT, () => false);
+  const collapsed = useSyncExternalStore(subscribeToSentinel, isPastTop, () => false);
 
   return (
     <>
+      <div id={SENTINEL_ID} className="pointer-events-none absolute start-0 top-0 h-20 w-px" aria-hidden="true" />
       <header className={`${s.bar} ${s.wrap}`} data-collapsed={collapsed || undefined} data-testid="navbar">
         <div className={s.hud}>
           <a className={s.brand} href="#main" aria-label="PetaByteMind">
-            <Emblem size={32} />
-            <span dir="ltr">PetaByteMind</span>
+            <span className="border-2 border-accent">
+              <Emblem size={36} />
+            </span>
+            <span dir="ltr" className={s.wordmark}>
+              PetaByteMind
+            </span>
           </a>
           <nav className={s.links} aria-label={copy.label}>
             <SectionLinks copy={copy} />
@@ -74,7 +90,7 @@ function FloatingHud({ lang, copy }: Props) {
   const backToTop = () => {
     setOpen(false);
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+    document.getElementById(SENTINEL_ID)?.scrollIntoView({ block: 'start', behavior: reduced ? 'instant' : 'smooth' });
   };
 
   return (
@@ -92,7 +108,7 @@ function FloatingHud({ lang, copy }: Props) {
         aria-label={copy.menu}
         onClick={() => setOpen(!open)}
       >
-        <Emblem size={40} />
+        <Emblem size={36} />
       </button>
       <div
         id="brain-menu"

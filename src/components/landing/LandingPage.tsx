@@ -4,6 +4,7 @@ import { LANDING, SOCIAL_LINKS } from '@/data/landing';
 import { AskForm } from './AskForm';
 import { Emblem } from './Emblem';
 import { Navbar } from './Navbar';
+import { PixelIcon } from './PixelIcon';
 import s from './landing.module.css';
 
 const BAR_TONE = { accent: '', spark: s.barSpark, hp: s.barHp };
@@ -32,6 +33,10 @@ export function LandingPage({ lang }: { lang: Language }) {
         <section className={s.hero}>
           <div className={s.wrap}>
             <div className={s.pitch}>
+              <p className={s.stage}>
+                <PixelIcon name="star" />
+                {hero.stage}
+              </p>
               <div className={s.plate}>
                 <h1 className={s.plateTitle}>{hero.title}</h1>
               </div>
@@ -68,7 +73,7 @@ export function LandingPage({ lang }: { lang: Language }) {
                       </dd>
                     </div>
                     <div className={`${s.meter} ${BAR_TONE[stat.tone]}`} aria-hidden="true">
-                      <i />
+                      <i style={{ width: `${stat.fill}%` }} />
                     </div>
                   </div>
                 ))}
@@ -79,8 +84,8 @@ export function LandingPage({ lang }: { lang: Language }) {
           <div className={s.ground} aria-hidden="true">
             <Sprite name="microchip" size={72} />
             <Sprite name="data-cube" size={96} className={s.hop} />
-            <Sprite name="hex-coin" size={48} />
-            <Sprite name="hex-coin" size={48} />
+            <Sprite name="hex-coin" size={48} className={s.coin} />
+            <Sprite name="hex-coin" size={48} className={s.coin} />
           </div>
         </section>
 
@@ -130,8 +135,8 @@ export function LandingPage({ lang }: { lang: Language }) {
             <Emblem size={24} />
             <bdi>© 2026 PetaByteMind</bdi>
           </div>
+          <bdi className={s.handle}>@PetaByteMind</bdi>
           <nav aria-label={social} data-testid="social-links">
-            <bdi className={s.handle}>@PetaByteMind</bdi>
             {SOCIAL_LINKS.map((link) => (
               <a key={link.href} href={link.href} target="_blank" rel="noopener">
                 {link.label[lang]}

@@ -67,7 +67,7 @@ Colours are defined once, as CSS variables in `src/app/globals.css`, and used th
 
 - **Type**: `type-hero` and `type-title` (Press Start 2P, or Handjet in Arabic) for short titles; `type-label` (Silkscreen 16px) for labels and buttons; IBM Plex Sans Arabic for body text; JetBrains Mono for code and telemetry.
 - **Shape**: square corners, 1-2px borders, hard offset shadows (`shadow-pixel`). No blur or gradients.
-- **Large Arabic headings on the homepage**: IBM Plex Sans Arabic Bold, because Handjet's ه can be misread. Buttons and labels stay in Handjet.
+- **Arabic on the homepage**: Handjet for headings, buttons, navigation and labels; IBM Plex Sans Arabic only for paragraphs, notes and the question box.
 - **Sprites**: `<PixelSprite name="data-cube" />` in the IDE, at multiples of 16px; SVG files in `public/brand/sprites` on the homepage.
 - **Direction**: CSS logical properties (`ms-*`, `pe-*`, `start-*`) mirror the layout for Arabic. Code, coordinates and timecodes stay left to right.
 

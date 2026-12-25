@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { renderedFonts } from './fonts';
 
 const WORKSPACES = ['cmd', 'vault', 'dossier', 'network'] as const;
 const VIEWPORTS = [
@@ -105,4 +106,25 @@ test.describe('IDE 1px grid integrity: no horizontal overflow', () => {
       });
     }
   }
+});
+
+test('Arabic IDE text never falls back to a system font', async ({ page }) => {
+  await page.goto('/ar/ide');
+  await page.evaluate(() => document.fonts.ready);
+  // Tag visible elements whose own text is Arabic, leaving out ones with symbols no brand font covers.
+  const count = await page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let found = 0;
+    while (walker.nextNode()) {
+      const el = walker.currentNode.parentElement!;
+      const text = el.textContent ?? '';
+      if (!/[\u0621-\u064a]/.test(text) || !/^[\u0600-\u06ff\w\s:/[\].,-]+$/.test(text) || !el.offsetParent) continue;
+      el.dataset.arabicText = '';
+      found += 1;
+    }
+    return found;
+  });
+  expect(count).toBeGreaterThan(5);
+  const fonts = await renderedFonts(page, '[data-arabic-text]');
+  expect(fonts.filter((name) => name.startsWith('system:'))).toEqual([]);
 });

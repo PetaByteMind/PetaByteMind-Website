@@ -6,7 +6,7 @@ export const X_COMPOSE_URL = 'https://x.com/intent/post';
 /** Official profiles, in display order. */
 export const SOCIAL_LINKS: ReadonlyArray<{ href: string; label: Record<Language, string> }> = [
   { href: 'https://www.linkedin.com/company/petabytemind', label: { en: 'LinkedIn', ar: 'لينكدإن' } },
-  { href: 'https://github.com/PetaByteMind', label: { en: 'GitHub', ar: 'GitHub' } },
+  { href: 'https://github.com/PetaByteMind', label: { en: 'GitHub', ar: 'جيت هاب' } },
   { href: 'https://www.youtube.com/@PetaByteMind', label: { en: 'YouTube', ar: 'يوتيوب' } },
   { href: 'https://www.instagram.com/PetaByteMind', label: { en: 'Instagram', ar: 'إنستغرام' } },
   { href: 'https://tiktok.com/@PetaByteMind', label: { en: 'TikTok', ar: 'تيك توك' } },
@@ -17,11 +17,19 @@ export const SOCIAL_LINKS: ReadonlyArray<{ href: string; label: Record<Language,
 
 type Tone = 'accent' | 'spark' | 'hp';
 
+interface Stat {
+  label: string;
+  value: string;
+  tone: Tone;
+  /** How full the bar is, in percent. */
+  fill: number;
+}
+
 interface LandingCopy {
   skip: string;
   nav: NavCopy;
-  hero: { title: string; lead: string; ask: string; explore: string };
-  host: { name: string; role: string; portraitAlt: string; stats: ReadonlyArray<{ label: string; value: string; tone: Tone }> };
+  hero: { stage: string; title: string; lead: string; ask: string; explore: string };
+  host: { name: string; role: string; portraitAlt: string; stats: readonly Stat[] };
   hub: {
     title: string;
     lead: string;
@@ -46,6 +54,8 @@ export interface AskCopy {
   lead: string;
   label: string;
   placeholder: string;
+  /** Shown when a send button is pressed with no question. */
+  empty: string;
   whatsapp: string;
   x: string;
   note: string;
@@ -61,6 +71,7 @@ export const LANDING: Record<Language, LandingCopy> = {
     skip: 'Skip to content',
     nav: { label: 'Main', content: 'Hub', ask: 'Ask', follow: 'Follow', menu: 'PetaByteMind menu', top: 'Back to top' },
     hero: {
+      stage: 'Stage 01 // PetaByteMind',
       title: 'Where engineering meets infinite curiosity',
       lead: "PetaByteMind is Mohammed Falah's hub for tech knowledge, engineering projects and video answers to questions from the community.",
       ask: 'Ask a question',
@@ -71,12 +82,12 @@ export const LANDING: Record<Language, LandingCopy> = {
       role: 'Chief Engineer',
       portraitAlt: 'Pixel-art portrait of Mohammed Falah in a blue engineering vest, smiling and holding an orange phone',
       stats: [
-        { label: 'Level', value: '99', tone: 'spark' },
-        { label: 'HP', value: '100/100', tone: 'hp' },
-        { label: 'INT', value: '5/5', tone: 'spark' },
-        { label: 'Tech skill', value: '99/99', tone: 'accent' },
-        { label: 'Data', value: '1 petabyte', tone: 'accent' },
-        { label: 'Curiosity', value: 'MAX', tone: 'spark' },
+        { label: 'Level', value: '99', tone: 'spark', fill: 99 },
+        { label: 'HP', value: '100/100', tone: 'hp', fill: 100 },
+        { label: 'INT', value: '5/5', tone: 'spark', fill: 100 },
+        { label: 'Tech skill', value: '99/99', tone: 'accent', fill: 100 },
+        { label: 'Data', value: '1 petabyte', tone: 'accent', fill: 100 },
+        { label: 'Curiosity', value: 'MAX', tone: 'spark', fill: 100 },
       ],
     },
     hub: {
@@ -98,7 +109,7 @@ export const LANDING: Record<Language, LandingCopy> = {
           href: CODE,
         },
         {
-          sprite: 'data-cube',
+          sprite: 'video-monitor',
           title: 'Community Q&A videos',
           body: 'Questions from the community, read off the orange phone and answered on video, wherever the day is happening.',
           link: 'Send your question',
@@ -111,6 +122,7 @@ export const LANDING: Record<Language, LandingCopy> = {
       lead: 'Stuck on a query, a circuit or a career choice? Write it here and Mohammed could answer it in an upcoming video.',
       label: 'Your question',
       placeholder: 'Why is my SQL query so slow?',
+      empty: 'Write your question first, then press send.',
       whatsapp: 'Send on WhatsApp',
       x: 'Post on X',
       note: 'This opens the app with your question filled in. WhatsApp is private; a post on X is public.',
@@ -122,6 +134,7 @@ export const LANDING: Record<Language, LandingCopy> = {
     skip: 'انتقل إلى المحتوى',
     nav: { label: 'الرئيسية', content: 'المحتوى', ask: 'اسأل', follow: 'تابعنا', menu: 'قائمة PetaByteMind', top: 'العودة إلى الأعلى' },
     hero: {
+      stage: 'المرحلة 01 // بيتابايت مايند',
       title: 'حيث تلتقي الهندسة بفضول لا حدود له',
       lead: 'PetaByteMind منصة محمد فلاح للمعرفة التقنية والمشاريع الهندسية والإجابة عن أسئلة المجتمع بالفيديو.',
       ask: 'اطرح سؤالك',
@@ -132,12 +145,12 @@ export const LANDING: Record<Language, LandingCopy> = {
       role: 'كبير المهندسين',
       portraitAlt: 'صورة بكسل لمحمد فلاح يرتدي سترة هندسية زرقاء ويبتسم وفي يده هاتف برتقالي',
       stats: [
-        { label: 'المستوى', value: '99', tone: 'spark' },
-        { label: 'الطاقة', value: '100/100', tone: 'hp' },
-        { label: 'الذكاء', value: '5/5', tone: 'spark' },
-        { label: 'المهارة', value: '99/99', tone: 'accent' },
-        { label: 'البيانات', value: '1 بيتابايت', tone: 'accent' },
-        { label: 'الفضول', value: 'بلا حد', tone: 'spark' },
+        { label: 'المستوى', value: '99', tone: 'spark', fill: 99 },
+        { label: 'الطاقة', value: '100/100', tone: 'hp', fill: 100 },
+        { label: 'الذكاء', value: '5/5', tone: 'spark', fill: 100 },
+        { label: 'المهارة', value: '99/99', tone: 'accent', fill: 100 },
+        { label: 'البيانات', value: '1 بيتابايت', tone: 'accent', fill: 100 },
+        { label: 'الفضول', value: 'بلا حد', tone: 'spark', fill: 100 },
       ],
     },
     hub: {
@@ -159,7 +172,7 @@ export const LANDING: Record<Language, LandingCopy> = {
           href: CODE,
         },
         {
-          sprite: 'data-cube',
+          sprite: 'video-monitor',
           title: 'أسئلة المجتمع بالفيديو',
           body: 'أسئلة المجتمع تصل إلى الهاتف البرتقالي، ونجيب عنها في فيديوهات أينما كنا.',
           link: 'أرسل سؤالك',
@@ -172,6 +185,7 @@ export const LANDING: Record<Language, LandingCopy> = {
       lead: 'هل تواجهك مشكلة برمجية أو سؤال تقني أو قرار مهني؟ اكتب سؤالك هنا، وقد يجيب عنه محمد في أحد الفيديوهات القادمة.',
       label: 'سؤالك',
       placeholder: 'لماذا استعلام SQL عندي بطيء؟',
+      empty: 'اكتب سؤالك أولًا، ثم اضغط إرسال.',
       whatsapp: 'أرسل عبر واتساب',
       x: 'انشر على X',
       note: 'يفتح التطبيق وسؤالك مكتوب فيه. رسالة واتساب خاصة، أما المنشور على X فيراه الجميع.',

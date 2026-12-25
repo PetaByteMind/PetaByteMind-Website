@@ -1,8 +1,11 @@
 /*
  * 32-bit RPG homepage. Colours, bevels and font roles come from src/app/globals.css.
- * Arabic draws smaller than the Latin pixel faces, so its sizes step up under [lang='ar'].
+ * Arabic pixel type (Handjet) draws smaller than the Latin pixel faces, so its sizes step up under [lang='ar'].
+ * IBM Plex Sans Arabic is for reading text only: paragraphs, notes and the question box.
  */
 .page {
+  position: relative;
+  display: flow-root;
   overflow-x: clip;
   background: rgb(var(--c-ground));
   color: rgb(var(--c-paper));
@@ -20,11 +23,6 @@
 
 .page img {
   image-rendering: pixelated;
-}
-
-/* Shrunk from 96px artwork, which nearest-neighbour scaling would break up */
-.page .emblem {
-  image-rendering: auto;
 }
 
 .page :focus-visible {
@@ -55,12 +53,13 @@
 .big {
   color: rgb(var(--c-paper));
   font: 400 32px/40px var(--font-role-brand);
+  text-shadow: var(--drop-text);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 [lang='ar'] .big {
-  font: 700 40px/56px var(--font-role-body);
-  text-shadow: var(--drop-text);
+  font: 800 52px/64px var(--font-role-display);
 }
 
 .prose {
@@ -114,12 +113,13 @@
 .plateTitle {
   color: rgb(var(--c-spark));
   font: 400 32px/40px var(--font-role-brand);
+  text-shadow: var(--drop-text);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 [lang='ar'] .plateTitle {
-  font: 700 40px/56px var(--font-role-body);
-  text-shadow: var(--drop-text);
+  font: 800 60px/72px var(--font-role-display);
 }
 
 .window {
@@ -137,10 +137,11 @@
   color: rgb(var(--c-frame));
   font: 400 16px/24px var(--font-role-brand);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
 [lang='ar'] .windowBar {
-  font: 700 28px/32px var(--font-role-display);
+  font: 700 32px/40px var(--font-role-display);
 }
 
 .windowBody {
@@ -157,6 +158,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   min-height: 56px;
   margin: 4px;
   padding: 12px 24px;
@@ -187,13 +189,37 @@
 }
 
 .btn:active {
-  transform: translate(4px, 4px);
-  box-shadow: 0 0 0 4px rgb(var(--c-frame));
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 4px rgb(var(--c-frame)), 2px 2px 0 4px rgb(var(--c-shade));
 }
 
 [lang='ar'] .btn,
 [lang='ar'] .label {
-  font: 700 28px/32px var(--font-role-display);
+  font: 700 32px/36px var(--font-role-display);
+}
+
+/* Arcade stage badge above the headline */
+.stage {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  gap: 8px;
+  margin: 0 8px 24px;
+  padding: 4px 12px;
+  background: rgb(var(--c-frame));
+  border: 2px solid rgb(var(--c-accent));
+  box-shadow: 4px 4px 0 rgb(var(--c-shade));
+  color: rgb(var(--c-accent-soft));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+}
+
+.stage svg {
+  color: rgb(var(--c-spark));
+}
+
+[lang='ar'] .stage {
+  font: 700 24px/28px var(--font-role-display);
 }
 
 .cta {
@@ -203,10 +229,9 @@
   margin-inline: 4px;
 }
 
-/* Navbar */
+/* Navbar. In normal flow, so it can never stay pinned over the page, even before scripts run. */
 .bar {
-  position: sticky;
-  top: 16px;
+  position: relative;
   z-index: 10;
   margin-top: 16px;
 }
@@ -315,7 +340,11 @@
 }
 
 .lang a[lang='ar'] {
-  font: 700 18px/24px var(--font-role-body);
+  font: 700 24px/28px var(--font-role-display);
+}
+
+[lang='en'] .lang a[lang='ar'] {
+  font-family: var(--font-handjet), var(--font-role-body);
 }
 
 .lang a[aria-current] {
@@ -385,7 +414,7 @@
 }
 
 [lang='ar'] .name .plate {
-  font: 400 18px/32px var(--font-role-body);
+  font: 600 24px/28px var(--font-role-display);
 }
 
 .name .plateTitle {
@@ -394,7 +423,7 @@
 }
 
 [lang='ar'] .name .plateTitle {
-  font-size: 32px;
+  font-size: 40px;
   line-height: 48px;
 }
 
@@ -410,7 +439,7 @@
 }
 
 [lang='ar'] .stats {
-  font: 400 18px/32px var(--font-role-body);
+  font: 600 24px/32px var(--font-role-display);
 }
 
 .row {
@@ -437,6 +466,19 @@
   height: 100%;
   background: var(--fill);
   border-top: 4px solid var(--light);
+  /* Fills from the reading start: left in English, right in Arabic */
+  transform-origin: left;
+  animation: fill 0.8s steps(10);
+}
+
+[dir='rtl'] .meter > i {
+  transform-origin: right;
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .barSpark {
@@ -462,6 +504,21 @@
 
 .hop {
   animation: hop 1.2s steps(2, jump-none) infinite alternate;
+}
+
+/* A gentle bob, the second coin half a beat behind */
+.coin {
+  animation: bob 1.6s steps(2) infinite;
+}
+
+.coin + .coin {
+  animation-delay: -0.8s;
+}
+
+@keyframes bob {
+  to {
+    transform: translateY(-8px);
+  }
 }
 
 @keyframes hop {
@@ -531,7 +588,7 @@
 .ask .frame {
   display: grid;
   grid-template-columns: 288px minmax(0, 1fr);
-  gap: 40px;
+  gap: 48px;
   align-items: center;
   padding: 40px;
   background: rgb(var(--c-ground));
@@ -557,7 +614,7 @@
   display: block;
   width: 100%;
   min-height: 112px;
-  padding: 12px 16px;
+  padding: 16px 20px;
   resize: vertical;
   background: rgb(var(--c-frame));
   border: 4px solid rgb(var(--c-accent-soft));
@@ -566,12 +623,30 @@
 }
 
 .input::placeholder {
-  color: rgb(var(--c-accent-soft));
+  color: rgb(var(--c-paper) / 0.75);
   opacity: 1;
 }
 
+.input[aria-invalid] {
+  border-color: rgb(var(--c-spark));
+}
+
+.error {
+  color: rgb(var(--c-spark));
+}
+
+.error:not(:empty) {
+  margin-top: 8px;
+}
+
+/* Button edges line up with the question box above */
 .ask .cta {
-  margin-top: 24px;
+  gap: 16px 24px;
+  margin: 24px 0 0;
+}
+
+.ask .btn {
+  margin: 0;
 }
 
 .ask .note {
@@ -601,6 +676,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 4px 24px;
   padding-block: 8px;
   font: 400 16px/24px var(--font-role-label);
@@ -614,10 +690,10 @@
 
 .footer nav {
   display: flex;
+  flex-basis: 100%;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 14px;
-  margin-inline-start: auto;
+  gap: 0 32px;
 }
 
 .footer nav a {
@@ -627,12 +703,13 @@
   min-width: 44px;
   min-height: 44px;
   color: rgb(var(--c-accent-soft));
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
-.footer nav a:hover {
+.footer nav a:hover,
+.footer nav a:focus-visible {
   color: rgb(var(--c-spark));
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
 }
 
 .handle {
@@ -644,7 +721,7 @@
 [lang='ar'] .top,
 [lang='ar'] .more,
 [lang='ar'] .footer .wrap {
-  font: 400 18px/32px var(--font-role-body);
+  font: 600 24px/32px var(--font-role-display);
 }
 
 [lang='ar'] .handle {
@@ -653,19 +730,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hop,
+  .coin,
+  .meter > i,
   .menu:not([hidden]) {
     animation: none;
-  }
-}
-
-@media (max-width: 1260px) {
-  .footer nav {
-    gap: 0 20px;
-    margin-inline-start: 0;
-  }
-
-  .handle {
-    flex-basis: 100%;
   }
 }
 
@@ -707,8 +775,31 @@
   }
 }
 
+@media (max-width: 900px) {
+  .ask .frame {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 24px 16px;
+    text-align: center;
+  }
+
+  .phone {
+    width: 216px;
+    height: 216px;
+    margin-inline: auto;
+  }
+
+  .ask .prose {
+    margin-inline: auto;
+  }
+
+  .ask .cta {
+    justify-content: center;
+  }
+}
+
 @media (max-width: 760px) {
-  .brand span {
+  .wordmark {
     display: none;
   }
 
@@ -724,22 +815,10 @@
   .links a {
     padding-inline: 8px;
   }
-
-  .ask .frame {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
-    padding: 24px 16px;
-  }
-
-  .phone {
-    width: 216px;
-    height: 216px;
-    margin-inline: auto;
-  }
 }
 
 /* The phone is drawn on a 144px grid; 192px keeps its pixels whole on 3x screens */
-@media (max-width: 760px) and (min-resolution: 2.5dppx) {
+@media (max-width: 900px) and (min-resolution: 2.5dppx) {
   .phone {
     width: 192px;
     height: 192px;
@@ -768,8 +847,8 @@
 
   [lang='ar'] .pitch .plateTitle,
   [lang='ar'] .big {
-    font-size: 32px;
-    line-height: 48px;
+    font-size: 44px;
+    line-height: 56px;
   }
 
   .btn {
@@ -788,6 +867,10 @@
     min-height: 128px;
     border-bottom: 4px solid rgb(var(--c-frame));
     border-inline-end: 0;
+  }
+
+  .footer nav {
+    gap: 0 24px;
   }
 
   .stats {
