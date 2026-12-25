@@ -1,4 +1,4 @@
-/** Text wordmark, used until the standalone emblem file is available. */
+/** Text wordmark, shown beside the emblem. */
 export function Wordmark({ className = '' }: { className?: string }) {
   return (
     <span dir="ltr" className={`font-brand ${className}`}>

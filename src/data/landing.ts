@@ -46,6 +46,7 @@ export interface NavCopy {
   follow: string;
   /** Accessible name of the floating emblem button. */
   menu: string;
+  home: string;
   top: string;
 }
 
@@ -69,7 +70,8 @@ const CODE = 'https://github.com/M11F20';
 export const LANDING: Record<Language, LandingCopy> = {
   en: {
     skip: 'Skip to content',
-    nav: { label: 'Main', content: 'Hub', ask: 'Ask', follow: 'Follow', menu: 'PetaByteMind menu', top: 'Back to top' },
+    nav: { label: 'Main', content: 'Hub', ask: 'Ask', follow: 'Follow', menu: 'PetaByteMind menu', home: 'Home',
+      top: 'Back to top' },
     hero: {
       stage: 'Stage 01 // PetaByteMind',
       title: 'Where engineering meets infinite curiosity',
@@ -132,7 +134,8 @@ export const LANDING: Record<Language, LandingCopy> = {
   },
   ar: {
     skip: 'انتقل إلى المحتوى',
-    nav: { label: 'الرئيسية', content: 'المحتوى', ask: 'اسأل', follow: 'تابعنا', menu: 'قائمة PetaByteMind', top: 'العودة إلى الأعلى' },
+    nav: { label: 'الرئيسية', content: 'المحتوى', ask: 'اسأل', follow: 'تابعنا', menu: 'قائمة PetaByteMind', home: 'الرئيسية',
+      top: 'العودة إلى الأعلى' },
     hero: {
       stage: 'المرحلة 01 // بيتابايت مايند',
       title: 'حيث تلتقي الهندسة بفضول لا حدود له',

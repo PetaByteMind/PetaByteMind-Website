@@ -79,8 +79,8 @@ for (const { lang, dir, title, ask, host, video, menu, links, top, empty, profil
     test('draws display text in the pixel font and reading text in Plex', async ({ page }) => {
       await page.goto(`/${lang}`);
       await page.evaluate(() => document.fonts.ready);
-      const heading = lang === 'ar' ? 'Handjet' : 'Press Start 2P';
-      const label = lang === 'ar' ? 'Handjet' : 'Silkscreen';
+      const heading = lang === 'ar' ? 'Changa' : 'Press Start 2P';
+      const label = lang === 'ar' ? 'Changa' : 'Silkscreen';
       for (const selector of ['h1', '#content h2', '#ask h2', 'main h2', '#content h3', '.scroll-mt-20 a[target]:has(svg)', 'main a[href="#ask"]:not(article a)']) {
         expect(await renderedFonts(page, selector), selector).toEqual([heading]);
       }

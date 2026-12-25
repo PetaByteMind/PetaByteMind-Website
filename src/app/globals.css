@@ -61,7 +61,17 @@
 }
 
 :root[lang='ar'] {
-  --font-role-display: var(--font-handjet), var(--font-plex-arabic), sans-serif;
+  --font-role-display: var(--font-changa), var(--font-plex-arabic), sans-serif;
+}
+
+/*
+ * Spacing between letters pulls joined Arabic apart in Safari, so nothing may add it to Arabic text. Left-to-right runs
+ * inside an Arabic page, such as code and coordinates, keep their own spacing.
+ */
+[lang='ar'],
+[lang='ar'] *:not([dir='ltr'], [dir='ltr'] *, [lang='en'], [lang='en'] *) {
+  letter-spacing: 0 !important;
+  font-variant-ligatures: normal;
 }
 
 @layer base {
@@ -132,8 +142,8 @@
   [lang='ar'] .type-hero,
   [lang='ar'] .type-title {
     font-weight: 700;
-    font-size: 28px;
-    line-height: 32px;
+    font-size: 24px;
+    line-height: 36px;
   }
 
   @screen md {
@@ -148,13 +158,13 @@
     }
 
     [lang='ar'] .type-hero {
-      font-size: 48px;
+      font-size: 36px;
       line-height: 56px;
     }
 
     [lang='ar'] .type-title {
-      font-size: 36px;
-      line-height: 40px;
+      font-size: 28px;
+      line-height: 44px;
     }
   }
 

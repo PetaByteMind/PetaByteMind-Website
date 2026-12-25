@@ -16,3 +16,18 @@ export async function renderedFonts(page: Page, selector: string) {
   await cdp.detach();
   return [...names].sort();
 }
+
+/** Elements with Arabic text of their own whose letter-spacing would pull the letters apart in Safari. */
+export function spacedArabic(page: Page) {
+  return page.evaluate(() => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const spaced: string[] = [];
+    while (walker.nextNode()) {
+      const text = walker.currentNode.textContent ?? '';
+      if (!/[\u0621-\u064a]/.test(text) || walker.currentNode.parentElement!.closest('script, style')) continue;
+      const { letterSpacing } = getComputedStyle(walker.currentNode.parentElement!);
+      if (letterSpacing !== 'normal' && parseFloat(letterSpacing) !== 0) spaced.push(`${letterSpacing}: ${text.trim()}`);
+    }
+    return spaced;
+  });
+}

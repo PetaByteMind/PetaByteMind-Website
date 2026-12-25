@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { Language } from '@/types';
 import type { NavCopy } from '@/data/landing';
-import { Emblem } from './Emblem';
+import { Emblem } from '@/components/ui/Emblem';
+import { HomeLink } from '@/components/ui/HomeLink';
 import s from './landing.module.css';
 
 const LANGUAGE_LINKS = [
@@ -44,14 +45,14 @@ export function Navbar({ lang, copy }: Props) {
       <div id={SENTINEL_ID} className="pointer-events-none absolute start-0 top-0 h-20 w-px" aria-hidden="true" />
       <header className={`${s.bar} ${s.wrap}`} data-collapsed={collapsed || undefined} data-testid="navbar">
         <div className={s.hud}>
-          <a className={s.brand} href="#main" aria-label="PetaByteMind">
+          <HomeLink lang={lang} className={s.brand}>
             <span className="border-2 border-accent">
               <Emblem size={36} />
             </span>
             <span dir="ltr" className={s.wordmark}>
               PetaByteMind
             </span>
-          </a>
+          </HomeLink>
           <nav className={s.links} aria-label={copy.label}>
             <SectionLinks copy={copy} />
           </nav>
@@ -115,6 +116,9 @@ function FloatingHud({ lang, copy }: Props) {
         hidden={!open}
         className={`${s.menu} pointer-events-auto w-56 border-2 border-accent-soft bg-ground p-2 shadow-pixel`}
       >
+        <HomeLink lang={lang}>
+          <Emblem size={24} /> {copy.home}
+        </HomeLink>
         <nav aria-label={copy.label} onClick={() => setOpen(false)}>
           <SectionLinks copy={copy} />
         </nav>

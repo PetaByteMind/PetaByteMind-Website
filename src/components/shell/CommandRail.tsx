@@ -7,7 +7,8 @@ import { useLiveTelemetry } from '@/context/LiveTelemetryContext';
 import type { WorkspaceId } from '@/types';
 import { Terminal, Database, FileText, Globe, Languages, Activity } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { PixelSprite } from '@/components/ui/PixelSprite';
+import { Emblem } from '@/components/ui/Emblem';
+import { HomeLink } from '@/components/ui/HomeLink';
 import { Wordmark } from '@/components/ui/Wordmark';
 
 export function CommandRail() {
@@ -54,8 +55,10 @@ export function CommandRail() {
       {/* Top Brand Monogram */}
       <div>
         <div className="h-12 bg-ground border-b-2 border-edge flex items-center justify-center md:justify-start gap-2 px-3">
-          <PixelSprite name="data-cube" size={32} />
-          <Wordmark className="hidden md:inline text-[12px]" />
+          <HomeLink lang={language} className="flex items-center gap-2">
+            <Emblem size={36} />
+            <Wordmark className="hidden md:inline text-[12px]" />
+          </HomeLink>
         </div>
 
         {/* Workspace Navigation Item List */}

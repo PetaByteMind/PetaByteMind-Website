@@ -65,9 +65,9 @@ Colours are defined once, as CSS variables in `src/app/globals.css`, and used th
 | `shade` | `#07111C` | Homepage hard offset shadows |
 | `paper` | `#F3F4EF` | Homepage text |
 
-- **Type**: `type-hero` and `type-title` (Press Start 2P, or Handjet in Arabic) for short titles; `type-label` (Silkscreen 16px) for labels and buttons; IBM Plex Sans Arabic for body text; JetBrains Mono for code and telemetry.
+- **Type**: `type-hero` and `type-title` (Press Start 2P, or Changa Bold in Arabic) for short titles; `type-label` (Silkscreen 16px) for labels and buttons; IBM Plex Sans Arabic for body text; JetBrains Mono for code and telemetry.
 - **Shape**: square corners, 1-2px borders, hard offset shadows (`shadow-pixel`). No blur or gradients.
-- **Arabic on the homepage**: Handjet for headings, buttons, navigation and labels; IBM Plex Sans Arabic only for paragraphs, notes and the question box.
+- **Arabic on the homepage**: Changa Bold for headings, buttons, navigation and labels; IBM Plex Sans Arabic only for paragraphs, notes and the question box. Do not bring back Handjet: its font file has no Arabic script entry, so Safari shows its letters unjoined.
 - **Sprites**: `<PixelSprite name="data-cube" />` in the IDE, at multiples of 16px; SVG files in `public/brand/sprites` on the homepage.
 - **Direction**: CSS logical properties (`ms-*`, `pe-*`, `start-*`) mirror the layout for Arabic. Code, coordinates and timecodes stay left to right.
 

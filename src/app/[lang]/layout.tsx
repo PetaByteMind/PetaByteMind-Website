@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import '../globals.css';
 import { fontVariables } from '../fonts';
+import { StartAtTop } from '@/components/system/StartAtTop';
 import { WebVitalsReporter } from '@/components/system/WebVitalsReporter';
 import { THEME_COLOR } from '@/lib/brand';
 import { LANGUAGES, SITE_META, SITE_URL, isLanguage, pageMetadata } from '@/lib/i18n';
@@ -46,6 +47,7 @@ export default async function LangLayout({ children, params }: LayoutProps<'/[la
   return (
     <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} className={fontVariables}>
       <body className="bg-ground text-ink font-sans antialiased selection:bg-accent selection:text-ground">
+        <StartAtTop />
         <WebVitalsReporter />
         {children}
       </body>

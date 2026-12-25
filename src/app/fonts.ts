@@ -1,4 +1,4 @@
-import { Handjet, IBM_Plex_Sans_Arabic, JetBrains_Mono, Press_Start_2P, Silkscreen } from 'next/font/google';
+import { Changa, IBM_Plex_Sans_Arabic, JetBrains_Mono, Press_Start_2P, Silkscreen } from 'next/font/google';
 
 const pressStart = Press_Start_2P({ weight: '400', subsets: ['latin'], variable: '--font-press-start' });
 const silkscreen = Silkscreen({
@@ -6,11 +6,12 @@ const silkscreen = Silkscreen({
   subsets: ['latin'],
   variable: '--font-silkscreen',
 });
-// Arabic pixel face: headings, buttons, navigation and short labels.
-const handjet = Handjet({
-  weight: ['600', '700', '800'],
+// Bold Arabic face for headings, buttons, navigation and short labels. Any replacement must list the Arabic script in its
+// joining rules (GSUB). Handjet does not, so its letters came apart in Safari while Chrome still joined them.
+const changa = Changa({
+  weight: ['700', '800'],
   subsets: ['arabic', 'latin'],
-  variable: '--font-handjet',
+  variable: '--font-changa',
   display: 'swap',
   preload: true,
 });
@@ -22,4 +23,4 @@ const plexArabic = IBM_Plex_Sans_Arabic({
 // Only the IDE sets code, so the homepage does not preload it.
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', preload: false });
 
-export const fontVariables = [pressStart, silkscreen, handjet, plexArabic, jetbrains].map((f) => f.variable).join(' ');
+export const fontVariables = [pressStart, silkscreen, changa, plexArabic, jetbrains].map((f) => f.variable).join(' ');

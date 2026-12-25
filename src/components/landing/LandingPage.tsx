@@ -2,7 +2,8 @@ import Image from 'next/image';
 import type { Language } from '@/types';
 import { LANDING, SOCIAL_LINKS } from '@/data/landing';
 import { AskForm } from './AskForm';
-import { Emblem } from './Emblem';
+import { Emblem } from '@/components/ui/Emblem';
+import { HomeLink } from '@/components/ui/HomeLink';
 import { Navbar } from './Navbar';
 import { PixelIcon } from './PixelIcon';
 import s from './landing.module.css';
@@ -132,7 +133,9 @@ export function LandingPage({ lang }: { lang: Language }) {
       <footer className={`${s.footer} scroll-mt-20`} id="follow">
         <div className={s.wrap}>
           <div className={s.id}>
-            <Emblem size={24} />
+            <HomeLink lang={lang} className="-mx-2.5 grid size-11 place-items-center">
+              <Emblem size={24} />
+            </HomeLink>
             <bdi>© 2026 PetaByteMind</bdi>
           </div>
           <bdi className={s.handle}>@PetaByteMind</bdi>
