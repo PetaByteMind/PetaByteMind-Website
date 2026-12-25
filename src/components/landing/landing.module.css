@@ -285,10 +285,15 @@
 }
 
 .name .plate {
-  padding: 8px 16px;
+  padding: 8px 2px;
   box-shadow: var(--bevel-plate);
   font: 400 16px/24px var(--font-role-label);
   text-align: center;
+}
+
+/* Centred here, so the link keeps its side room as the plate's padding */
+.name .plateTitle a {
+  margin: 0;
 }
 
 [lang='ar'] .name .plate {

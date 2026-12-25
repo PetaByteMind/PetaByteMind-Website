@@ -24,6 +24,8 @@ const SOUNDS = {
   coinPop: { wave: 'square', gain: 0.06, notes: [[B5, 0, 50], [E6, 50, 90]] },
   phoneRing: { wave: 'square', gain: 0.05, notes: [[880, 0, 35], [1108.73, 35, 35], [880, 90, 35], [1108.73, 125, 35]] },
   rewind: { wave: 'square', gain: 0.06, notes: [[1046.5, 0, 30], [783.99, 30, 30], [587.33, 60, 30], [440, 90, 30], [329.63, 120, 30], [246.94, 150, 25]] },
+  select: { wave: 'triangle', gain: 0.09, notes: [[783.99, 0, 35], [1174.66, 35, 45]] },
+  hover: { wave: 'triangle', gain: 0.035, notes: [[C6, 0, 25]] },
 } as const satisfies Record<string, Sound>;
 
 export type SfxName = keyof typeof SOUNDS;

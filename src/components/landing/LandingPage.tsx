@@ -4,6 +4,8 @@ import Link from 'next/link';
 import type { Language } from '@/types';
 import { LANDING, SOCIAL_LINKS } from '@/data/landing';
 import { AskForm } from './AskForm';
+import { Corners } from './Corners';
+import { NameLink } from '@/components/portal/NameLink';
 import { Emblem } from '@/components/ui/Emblem';
 import { HomeLink } from '@/components/ui/HomeLink';
 import { HubMotion } from '@/components/motion/HubMotion';
@@ -17,10 +19,6 @@ const BAR_TONE = { accent: '', spark: s.barSpark, hp: s.barHp };
 /** Decorative sprite from public/brand/sprites. next/image serves SVG files as they are. */
 function Sprite({ name, size, className }: { name: string; size: number; className?: string }) {
   return <Image src={`/brand/sprites/${name}.svg`} width={size} height={size} alt="" className={className} />;
-}
-
-function Corners() {
-  return [0, 1, 2, 3].map((i) => <i key={i} className={`bolt ${s.corner}`} aria-hidden="true" />);
 }
 
 /** Two arcs of signal beside the ringing phone, bulging to the right. */
@@ -75,7 +73,9 @@ export function LandingPage({ lang }: { lang: Language }) {
               </div>
               <div className={s.name}>
                 <div className={s.plate}>
-                  <h2 className={s.plateTitle}>{host.name}</h2>
+                  <h2 className={s.plateTitle}>
+                    <NameLink lang={lang}>{host.name}</NameLink>
+                  </h2>
                   <p>{host.role}</p>
                 </div>
               </div>

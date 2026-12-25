@@ -38,6 +38,17 @@ export const ABOUT_META: Record<Language, PageMeta> = {
   },
 };
 
+export const PORTAL_META: Record<Language, PageMeta> = {
+  en: {
+    title: 'Mohammed Falah (@M11F20) | Personal Links | PetaByteMind',
+    description: "All of Mohammed Falah's personal accounts in one place: X, GitHub, LinkedIn, Facebook, Instagram, TikTok and WhatsApp.",
+  },
+  ar: {
+    title: 'محمد فلاح (@M11F20) | الروابط الشخصية | PetaByteMind',
+    description: 'كل حسابات محمد فلاح الشخصية في مكان واحد: إكس وجيت هاب ولينكدإن وفيسبوك وإنستغرام وتيك توك وواتساب.',
+  },
+};
+
 /** Title, canonical/hreflang links and share cards for one page. `path` is what follows the language, e.g. `/about`. */
 export function pageMetadata(lang: Language, { title, description }: PageMeta, path = ''): Metadata {
   const image = { url: '/brand/og.png', width: 1200, height: 630, alt: 'PetaByteMind circuit-brain emblem' };

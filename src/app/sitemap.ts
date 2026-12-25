@@ -1,9 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { PORTAL_PATH } from '@/data/portal';
 import { LANGUAGES, SITE_URL } from '@/lib/i18n';
 
 const PAGES = [
   { path: '', priority: 1 },
   { path: '/about', priority: 0.8 },
+  { path: PORTAL_PATH, priority: 0.7 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

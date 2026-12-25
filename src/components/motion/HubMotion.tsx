@@ -4,18 +4,13 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import type { StageCopy } from '@/data/landing';
 import type { Language } from '@/types';
 import { playSfx } from '@/lib/arcadeSfx';
+import { Parallax, moveParallax } from './Parallax';
 import { startReveals } from './reveal';
 import { prefersReducedMotion, trackScroll } from './scroll';
 import { TraceStrip, measureStrip, moveStrip } from './TraceStrip';
 
 /** Section ids, in page order. The labels come from the copy. */
 const STAGES = ['hero', 'content', 'ask', 'follow'] as const;
-
-/** Each layer repeats every `tile` pixels, so it only ever needs to be one screen plus one tile tall. */
-const LAYERS = [
-  { speed: 0.15, tile: 360, className: 'parallax-far' },
-  { speed: 0.35, tile: 480, className: 'parallax-mid' },
-] as const;
 
 /** Everything on the homepage that follows the scroll: background layers, the top trace and the stage checkpoints. */
 export function HubMotion({ lang, copy }: { lang: Language; copy: StageCopy }) {
@@ -27,23 +22,21 @@ export function HubMotion({ lang, copy }: { lang: Language; copy: StageCopy }) {
   const clicked = useRef(-1);
 
   useEffect(() => {
+    // Held here: on a language switch the refs empty before this effect is cleaned up, and a last frame can still run.
+    const [backdropEl, stripEl, lineEl] = [backdrop.current!, strip.current!, line.current!];
     const rtl = lang === 'ar';
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const layers = [...backdrop.current!.children] as HTMLElement[];
     const sections = STAGES.map((id) => document.getElementById(id)!);
     let tops: number[] = [];
     let last = -1;
     let wasAtEnd = false;
-    let bar = measureStrip(strip.current!);
+    let bar = measureStrip(stripEl);
 
     const stopTracking = trackScroll(
       null,
       ({ y, max, view, progress }) => {
         moveStrip(bar, progress, rtl);
-        layers.forEach((layer, i) => {
-          const { speed, tile } = LAYERS[i];
-          layer.style.transform = reduced.matches ? '' : `translate3d(0,${-Math.round((y * speed) % tile)}px,0)`;
-        });
+        moveParallax(backdropEl, y, reduced.matches);
 
         // A stage starts when its section reaches the middle of the screen; the last one by the end of the page at most.
         const starts = tops.map((top, i) => (i === 0 ? 0 : Math.min(max, top - view / 2)));
@@ -54,14 +47,14 @@ export function HubMotion({ lang, copy }: { lang: Language; copy: StageCopy }) {
         const current = atEnd ? end : starts.findLastIndex((start) => y >= start);
         const next = starts[current + 1] ?? max;
         const part = atEnd || current === STAGES.length - 1 ? 0 : (y - starts[current]) / Math.max(1, next - starts[current]);
-        line.current!.style.transform = `scaleY(${(current + part) / (STAGES.length - 1)})`;
+        lineEl.style.transform = `scaleY(${(current + part) / (STAGES.length - 1)})`;
         if (current === last) return;
         if (last !== -1) playSfx('checkpoint');
         last = current;
         setStage(current);
       },
       () => {
-        bar = measureStrip(strip.current!);
+        bar = measureStrip(stripEl);
         tops = sections.map((el) => el.getBoundingClientRect().top + window.scrollY);
       },
     );
@@ -89,11 +82,7 @@ export function HubMotion({ lang, copy }: { lang: Language; copy: StageCopy }) {
 
   return (
     <>
-      <div ref={backdrop} className="parallax" aria-hidden="true" data-testid="parallax">
-        {LAYERS.map((layer) => (
-          <div key={layer.className} className={layer.className} style={{ height: `calc(100% + ${layer.tile}px)` }} />
-        ))}
-      </div>
+      <Parallax ref={backdrop} />
       <TraceStrip ref={strip} className="fixed inset-x-0 top-0 z-20" />
       <nav className="stage-rail" aria-label={copy.label} data-testid="stage-rail">
         <span className="stage-line" aria-hidden="true">

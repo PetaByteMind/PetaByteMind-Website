@@ -258,7 +258,7 @@ for (const { lang, dir, other, title, headings, labels, skills, education, cvReq
       await expect(palette).toHaveCount(0);
 
       await page.getByTestId('open-palette').click();
-      await expect(palette.getByRole('option')).toHaveCount(12);
+      await expect(palette.getByRole('option')).toHaveCount(13);
       await palette.getByRole('option', { name: labels.dossier }).click();
       await expect(page.getByRole('heading', { level: 1, name: headings.dossier })).toBeVisible();
 

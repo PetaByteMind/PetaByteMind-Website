@@ -11,8 +11,9 @@
 | :--- | :--- |
 | `/en`, `/ar` | 32-bit RPG homepage (`src/components/landing`, text in `src/data/landing.ts`) |
 | `/en/about`, `/ar/about` | Interactive engineer dossier, described below (text in `src/data/about.ts`) |
+| `/en/m11f20`, `/ar/m11f20` | Mohammed's personal links (`src/components/portal`, links and text in `src/data/portal.ts`) |
 
-`/` redirects to `/ar` for Arabic browsers and to `/en` for everyone else. The dossier's old addresses, `/ide` and `/[lang]/ide`, redirect permanently to `/about`.
+`/` redirects to `/ar` for Arabic browsers and to `/en` for everyone else. The dossier's old addresses, `/ide` and `/[lang]/ide`, redirect permanently to `/about`. `/m11f20` picks a language the same way as `/`, and `/[lang]/links` redirects to `/[lang]/m11f20`.
 
 ---
 
@@ -25,7 +26,7 @@ Mohammed Falah's interactive profile: one app-like page with four tabs and a com
 3. **`03 DOSSIER` (CV & Stack)**: education, certifications, tools and the CV button.
 4. **`04 NETWORK` (Work & Collab)**: request form (Turnstile → zod → rate limit → D1 → Slack webhook), live visitor count from a Durable Object (country and Cloudflare location only, no IPs stored), and collaborators once D1 has verified members. Video questions are sent to the Orange Phone at `/[lang]#ask`.
 
-**Navbar**: the homepage and the dossier share one bar and one orange language switcher, in `src/components/nav`. On the dossier, switching language keeps the open tab.
+**Navbar**: the homepage, the dossier and the personal links share one bar and one orange language switcher, in `src/components/nav`. On the dossier, switching language keeps the open tab.
 
 **Scroll motion**: `src/components/motion` decides when things move and `src/app/motion.css` decides how. Mark an element with `data-reveal="key"` to lock it in on scroll, `data-fill="key"` for a segmented bar, or `data-once="key"` for a one-shot extra. Content is visible in the HTML and only hidden by script while it is still below the screen, so nothing can get stuck. Reduced motion turns all of it off except the progress trace.
 

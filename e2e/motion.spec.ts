@@ -43,6 +43,21 @@ const hidden = (page: Page) =>
       .map((el) => el.dataset.reveal ?? el.dataset.fill ?? el.className),
   );
 
+test('switching language while scrolled throws nothing', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/en');
+  for (const [name, url] of [['عربي', /\/ar$/], ['English', /\/en$/], ['عربي', /\/ar$/]] as const) {
+    await page.getByTestId('lang-toggle').getByRole('link', { name }).click();
+    await expect(page).toHaveURL(url);
+    await scrollTo(page, 0.5);
+    await page.waitForTimeout(150);
+    await scrollTo(page, 0);
+  }
+  expect(errors).toEqual([]);
+});
+
 for (const { lang, rtl, menu, stages } of LANGS) {
   test.describe(`scroll motion /${lang}`, () => {
     for (const width of [390, 1440]) {

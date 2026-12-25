@@ -13,13 +13,14 @@ export function WorkspaceFrame({ children }: { children: ReactNode }) {
   // Layout effect: a newly opened tab must be marked before it is painted, or its panels would flash.
   useLayoutEffect(() => {
     const area = scroller.current!;
-    let bar = measureStrip(strip.current!);
+    const stripEl = strip.current!;
+    let bar = measureStrip(stripEl);
     let rtl = false;
     const stopTracking = trackScroll(
       area,
       ({ progress }) => moveStrip(bar, progress, rtl),
       () => {
-        bar = measureStrip(strip.current!);
+        bar = measureStrip(stripEl);
         rtl = getComputedStyle(area).direction === 'rtl';
       },
     );

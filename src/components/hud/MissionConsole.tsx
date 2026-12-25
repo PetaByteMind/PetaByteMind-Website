@@ -6,13 +6,14 @@ import { ArrowRight, GraduationCap } from 'lucide-react';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import { useDirection } from '@/context/DirectionContext';
 import { Badge } from '@/components/ui/Badge';
+import { NameLink } from '@/components/portal/NameLink';
 import { Panel } from '@/components/ui/Panel';
 import { ReticleCorner } from './ReticleCorner';
 
 /** Who Mohammed is, the mission, and one button to each of the other tabs. */
 export function MissionConsole() {
   const { setActiveWorkspace } = useWorkspace();
-  const { copy } = useDirection();
+  const { copy, language } = useDirection();
   const t = copy.overview;
 
   return (
@@ -26,7 +27,9 @@ export function MissionConsole() {
             <GraduationCap className="w-4 h-4" />
             {t.badge}
           </Badge>
-          <h1 className="type-hero mt-4 text-ink">{t.name}</h1>
+          <h1 className="type-hero mt-4 text-ink">
+            <NameLink lang={language}>{t.name}</NameLink>
+          </h1>
           <p className="mt-4 max-w-2xl leading-relaxed text-ink">{t.intro}</p>
         </div>
         {/* Drawn at 416x384; half size keeps its pixels whole. */}

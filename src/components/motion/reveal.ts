@@ -5,6 +5,7 @@ import { prefersReducedMotion } from './scroll';
  * Entrances. The markup only names what can move:
  *   data-reveal="key"  locks in, in steps, when it scrolls into view
  *   data-fill="key"    a segmented bar that fills when it scrolls into view
+ *   data-boot         with data-reveal: also plays from CSS on load, for what is already on screen
  *   data-once="key"    a one-shot extra (XP pop, phone ring) when it is half in view,
  *                      with the sound named in data-sfx
  * This script then sets data-state="wait" or "play", and src/app/motion.css does the rest.
@@ -59,7 +60,7 @@ export function startReveals(root: HTMLElement, scroller: HTMLElement | null) {
   const fresh = [...root.querySelectorAll<HTMLElement>('[data-reveal], [data-fill]')].filter((el) => !seen.has(keyOf(el)));
   const onScreen = fresh.map((el) => el.getBoundingClientRect().top < bottom);
   fresh.forEach((el, i) => {
-    if (onScreen[i]) return finish(el, !alreadyPainted);
+    if (onScreen[i]) return finish(el, !alreadyPainted && !('boot' in el.dataset));
     el.dataset.state = 'wait';
     waiting.add(el);
     entrances.observe(el);

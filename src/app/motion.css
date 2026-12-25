@@ -271,6 +271,14 @@
     animation: lock-in 260ms steps(5) calc(var(--i, 0) * 60ms) backwards;
   }
 
+  [data-boot]:not([data-state]) {
+    animation: lock-in 260ms steps(5) calc(var(--i, 0) * 60ms) backwards;
+  }
+
+  [data-boot][data-state='play'] {
+    animation-delay: 0ms;
+  }
+
   @keyframes lock-in {
     from {
       opacity: 0;
@@ -320,7 +328,8 @@
   .stage-link[aria-current] .stage-node::after {
     content: '';
     position: absolute;
-    inset: -6px;
+    /* Grows to the 44px of its link and no further */
+    inset: -8px;
     border: 4px solid rgb(var(--c-spark));
     opacity: 0;
     animation: stage-pulse 320ms steps(4);
@@ -329,12 +338,12 @@
   @keyframes stage-pulse {
     from {
       opacity: 1;
-      transform: scale(1);
+      transform: scale(0.75);
     }
 
     to {
       opacity: 0;
-      transform: scale(1.4);
+      transform: scale(1);
     }
   }
 
