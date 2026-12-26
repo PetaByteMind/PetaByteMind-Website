@@ -6,9 +6,12 @@ set -euo pipefail
 PORT="${PORT:-8787}"
 BASE="http://127.0.0.1:${PORT}"
 LOG="$(mktemp)"
+# A database and rate limits of its own: `next dev` and the browser tests use the usual ones, and would use up the limits.
+TMP="$(mktemp -d)"
+STATE="$TMP/state"
 
-npx wrangler d1 migrations apply DB --local >/dev/null
-npx wrangler dev --port "$PORT" --ip 127.0.0.1 --env-file .dev.vars.example >"$LOG" 2>&1 &
+npx wrangler d1 migrations apply DB --local --persist-to "$STATE" </dev/null >/dev/null
+npx wrangler dev --port "$PORT" --ip 127.0.0.1 --env-file .dev.vars.example --persist-to "$STATE" >"$LOG" 2>&1 &
 PIDS=($!)
 trap 'kill "${PIDS[@]}" 2>/dev/null || true' EXIT
 
@@ -32,6 +35,9 @@ expect "GET /en/about" 200 "$BASE/en/about"
 expect "GET /ar/about" 200 "$BASE/ar/about"
 expect "GET /en/m11f20" 200 "$BASE/en/m11f20"
 expect "GET /ar/m11f20" 200 "$BASE/ar/m11f20"
+expect "GET /en/info" 200 "$BASE/en/info"
+expect "GET /ar/info" 200 "$BASE/ar/info"
+expect "GET /info → redirect" 307 "$BASE/info"
 expect "GET /m11f20 → redirect" 307 "$BASE/m11f20"
 expect_redirect "/en/links" "/en/m11f20"
 expect_redirect "/ar/links" "/ar/m11f20"
@@ -53,12 +59,11 @@ expect "GET /api/presence (no upgrade)" 426 "$BASE/api/presence"
 HANDLE="smoke_$(date +%s)"
 REQUEST='{"handle":"@'$HANDLE'","email":"smoke@example.com","discipline":"cv_request","corridor":"MENA_TO_NA","turnstileToken":"XXXX.DUMMY.TOKEN.XXXX","website":""}'
 post() { curl -s -w ' %{http_code}' -X POST -H 'content-type: application/json' -d "$REQUEST" "$1/api/intake"; }
-local_d1() { npx wrangler d1 execute DB --local --json --command "$1"; }
+local_d1() { npx wrangler d1 execute DB --local --persist-to "$STATE" --json --command "$1"; }
 expect "GET /api/turnstile" 200 "$BASE/api/turnstile"
 got="$(post "$BASE")"; [[ "$got" == '{"ok":true,"id":'*'"duplicate":false} 201' ]] && echo "✔ POST /api/intake saves a request (201)" || fail "intake: $got"
 got="$(post "$BASE")"; [[ "$got" == *'"duplicate":true} 200' ]] && echo "✔ POST /api/intake knows it the second time (200)" || fail "intake again: $got"
 local_d1 "SELECT discipline || '/' || corridor || '/' || status AS saved FROM intake_requests WHERE handle='$HANDLE'" | grep -q 'cv_request/MENA_TO_NA/pending' && echo "✔ the request is in D1" || fail "request not in D1"
-local_d1 "DELETE FROM intake_requests WHERE handle='$HANDLE'" >/dev/null
 
 # No test key may reach the browser: the Worker is the only place that hands one out.
 if grep -rlE '[123]x0{10}' .open-next/assets; then fail "a Turnstile test key is in the page's JavaScript"; else echo "✔ no Turnstile test key in the page's JavaScript"; fi
@@ -68,7 +73,6 @@ broken() { # broken <port> <settings> <database folder> <log>
   npx wrangler dev --port "$1" --ip 127.0.0.1 --inspector-port 0 --env-file "$2" --persist-to "$3" >"$4" 2>&1 &
   PIDS+=($!)
 }
-TMP="$(mktemp -d)"
 echo 'TURNSTILE_SECRET_KEY=' > "$TMP/none.env"
 grep -v ALLOW_TEST_KEYS .dev.vars.example > "$TMP/test-keys.env"
 broken $((PORT + 1)) "$TMP/none.env" "$TMP/d1-a" "$TMP/none.log"

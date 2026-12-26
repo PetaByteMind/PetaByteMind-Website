@@ -188,6 +188,7 @@ interface AboutCopy {
     skillHint: string;
     ask: { label: string; hint: string };
     links: { label: string; hint: string };
+    info: { label: string; hint: string };
     english: string;
     arabic: string;
     languageHint: string;
@@ -289,6 +290,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
       skillHint: 'Show on the skill map',
       ask: { label: 'Ask the Orange Phone', hint: 'Send a question for an upcoming video' },
       links: { label: 'Personal links (@M11F20)', hint: "Mohammed's own accounts and direct chat" },
+      info: { label: 'Info & contact', hint: 'Email addresses, support and about PetaByteMind' },
       english: 'Switch to English',
       arabic: 'التبديل إلى العربية',
       languageHint: 'Read this page in the other language',
@@ -431,6 +433,7 @@ export const ABOUT: Record<Language, AboutCopy> = {
       skillHint: 'اعرضها على خريطة المهارات',
       ask: { label: 'اسأل الهاتف البرتقالي', hint: 'أرسل سؤالًا لفيديو قادم' },
       links: { label: 'الروابط الشخصية (M11F20)', hint: 'حسابات محمد الشخصية والمحادثة المباشرة' },
+      info: { label: 'معلومات وتواصل', hint: 'عناوين البريد والدعم الفني وعن PetaByteMind' },
       english: 'Switch to English',
       arabic: 'التبديل إلى العربية',
       languageHint: 'اقرأ هذه الصفحة باللغة الأخرى',

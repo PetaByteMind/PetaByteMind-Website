@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { renderedFonts, spacedArabic } from './fonts';
 import { openPalette } from './palette';
+import { SITE_KEY, fakeTurnstile } from './turnstile';
 
 const TABS = ['cmd', 'vault', 'dossier', 'network'] as const;
 const SKILLS = ['frontend', 'backend', 'systems', 'ai', 'media'] as const;
@@ -31,19 +32,6 @@ const LANGS = [
 ] as const;
 
 const TOOLS = { frontend: 'Next.js App Router', backend: 'Durable Objects', systems: 'URLLC / mMTC / eMBB', ai: 'ResNet-50', media: 'DaVinci Resolve' } as const;
-
-const SITE_KEY = '0x4AAAAAAAsmokeTestKey';
-
-/** Stands in for Cloudflare: the Worker's key and a widget that passes when told to. */
-async function fakeTurnstile(page: Page, key: string | null = SITE_KEY) {
-  await page.route('**/api/turnstile', (route) => route.fulfill({ status: key ? 200 : 503, json: { siteKey: key } }));
-  await page.route('**/turnstile/v0/api.js*', (route) =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      body: `let o; window.turnstile = { render: (el, opts) => { o = opts; window.turnstileOptions = opts; window.passTurnstile = () => o.callback('test-token'); return 'w'; }, reset: () => o.callback('test-token'), remove: () => {} };`,
-    }),
-  );
-}
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -313,7 +301,7 @@ for (const { lang, dir, other, title, headings, labels, skills, education, cvReq
       await expect(palette).toHaveCount(0);
 
       await page.getByTestId('open-palette').click();
-      await expect(palette.getByRole('option')).toHaveCount(13);
+      await expect(palette.getByRole('option')).toHaveCount(14);
       await palette.getByRole('option', { name: labels.dossier }).click();
       await expect(page.getByRole('heading', { level: 1, name: headings.dossier })).toBeVisible();
 

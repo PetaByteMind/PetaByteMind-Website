@@ -12,8 +12,9 @@
 | `/en`, `/ar` | 32-bit RPG homepage (`src/components/landing`, text in `src/data/landing.ts`) |
 | `/en/about`, `/ar/about` | Interactive engineer dossier, described below (text in `src/data/about.ts`) |
 | `/en/m11f20`, `/ar/m11f20` | Mohammed's personal links (`src/components/portal`, links and text in `src/data/portal.ts`) |
+| `/en/info`, `/ar/info` | Contact addresses and what PetaByteMind is (`src/components/info`, text in `src/data/info.ts`, addresses in `src/data/contact.ts`) |
 
-`/` redirects to `/ar` for Arabic browsers and to `/en` for everyone else. The dossier's old addresses, `/ide` and `/[lang]/ide`, redirect permanently to `/about`. `/m11f20` picks a language the same way as `/`, and `/[lang]/links` redirects to `/[lang]/m11f20`.
+`/` redirects to `/ar` for Arabic browsers and to `/en` for everyone else. The dossier's old addresses, `/ide` and `/[lang]/ide`, redirect permanently to `/about`. `/m11f20` and `/info` pick a language the same way as `/`, and `/[lang]/links` redirects to `/[lang]/m11f20`.
 
 ---
 

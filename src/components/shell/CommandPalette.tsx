@@ -5,10 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import { useDirection } from '@/context/DirectionContext';
 import { SKILLS } from '@/data/about';
+import { INFO_PATH } from '@/data/contact';
 import { PORTAL_PATH } from '@/data/portal';
 import { TABS } from './CommandRail';
 import { useRewindToHub } from './RewindToHub';
-import { Search, Rewind, Phone, Link2, Languages, Cpu, CornerDownLeft, X, type LucideIcon } from 'lucide-react';
+import { Search, Rewind, Phone, Link2, Mail, Languages, Cpu, CornerDownLeft, X, type LucideIcon } from 'lucide-react';
 
 interface CommandItem {
   id: string;
@@ -77,6 +78,14 @@ export function CommandPalette() {
       keywords: 'm11f20 social accounts x twitter github linkedin facebook instagram tiktok whatsapp روابط حسابات واتساب',
       icon: Link2,
       run: () => router.push(`/${language}${PORTAL_PATH}`),
+    },
+    {
+      id: 'site-info',
+      group: 'site',
+      ...t.info,
+      keywords: 'info support contact email address بريد إيميل دعم تواصل',
+      icon: Mail,
+      run: () => router.push(`/${language}${INFO_PATH}`),
     },
     { id: 'site-ask', group: 'site', ...t.ask, icon: Phone, run: () => router.push(`/${language}#ask`) },
     {

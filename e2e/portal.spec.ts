@@ -68,9 +68,10 @@ for (const { lang, other, dir, name, open, next, copied, title, whatsapp, dossie
       expect(await (await request.get('/sitemap.xml')).text()).toContain(`<loc>https://petabytemind.com/${lang}/m11f20</loc>`);
     });
 
-    test('has exactly the 7 personal links, each opening safely in a new tab', async ({ page }) => {
+    test('has the email card, then exactly the 7 personal links, each opening safely in a new tab', async ({ page }) => {
       await page.goto(`/${lang}/m11f20`);
-      const cards = page.locator('#links a');
+      await expect(page.locator('#links a').first()).toHaveAttribute('href', 'mailto:Mohammed@petabytemind.com');
+      const cards = page.locator('#links a[target]');
       await expect(cards).toHaveCount(LINKS.length);
       for (const [i, [id, href, handle]] of LINKS.entries()) {
         const card = cards.nth(i);
@@ -139,12 +140,12 @@ for (const { lang, other, dir, name, open, next, copied, title, whatsapp, dossie
           document.addEventListener('copy', () => Object.assign(window, { copied: String(getSelection()) || (document.activeElement as HTMLTextAreaElement).value }));
         });
         await page.getByTestId('copy-handle').click();
-        await expect(page.getByTestId('copy-toast')).toHaveText(copied);
+        await expect(page.getByTestId('copy-handle-toast')).toHaveText(copied);
         await expect(page.getByTestId('xp-badge')).toHaveText(`XP ${before + 10}`);
         if (plainHttp) expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toBe('@M11F20');
         else expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('@M11F20');
         await expect(page.getByTestId('copy-handle')).toBeFocused();
-        await expect(page.getByTestId('copy-toast')).toBeEmpty();
+        await expect(page.getByTestId('copy-handle-toast')).toBeEmpty();
       }
     });
 

@@ -98,5 +98,6 @@ export function TurnstileWidget({ onToken, onFail, language, resetSignal }: Prop
     if (resetSignal && widgetId.current) window.turnstile?.reset(widgetId.current);
   }, [resetSignal]);
 
-  return <div ref={ref} className="min-h-[65px]" data-testid="turnstile" />;
+  // The widget's own height, so nothing below it moves when it arrives.
+  return <div ref={ref} className="min-h-[72px]" data-testid="turnstile" />;
 }

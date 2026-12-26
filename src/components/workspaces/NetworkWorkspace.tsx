@@ -7,7 +7,9 @@ import { Activity, ArrowRight, ExternalLink, Send, ShieldCheck, Users } from 'lu
 import { useDirection } from '@/context/DirectionContext';
 import { useLiveTelemetry } from '@/context/LiveTelemetryContext';
 import { ReticleCorner } from '@/components/hud/ReticleCorner';
+import { SupportButton } from '@/components/contact/EmailCard';
 import { IntakeForm } from '@/components/network/IntakeForm';
+import { CONTACT, INFO_PATH } from '@/data/contact';
 import type { PublicMember } from '@/lib/contracts';
 import { buttonClass } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
@@ -41,6 +43,7 @@ export function NetworkWorkspace() {
         </Panel>
 
         <div className="min-w-0 space-y-4 lg:col-span-5 lg:col-start-8">
+          <SupportPanel />
           <PresencePanel />
           <SpotlightsPanel />
         </div>
@@ -66,6 +69,24 @@ function OrangePhone() {
           <ArrowRight className="w-4 h-4 text-action rtl:rotate-180" />
         </Link>
       </div>
+    </Panel>
+  );
+}
+
+function SupportPanel() {
+  const { language } = useDirection();
+  const t = CONTACT[language].supportNote;
+
+  return (
+    <Panel className="p-4" data-testid="support-panel" data-reveal="support">
+      <ReticleCorner position="top-left" />
+      <h2 className="type-label text-spark">{t.title}</h2>
+      <p className="mb-3 mt-1 text-sm leading-relaxed text-ink">{t.body}</p>
+      <SupportButton lang={language} />
+      <Link href={`/${language}${INFO_PATH}`} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm text-accent-soft hover:underline">
+        {t.link}
+        <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+      </Link>
     </Panel>
   );
 }

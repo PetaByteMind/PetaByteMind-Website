@@ -5,12 +5,14 @@ import type { Language } from '@/types';
 import { Corners } from '@/components/landing/Corners';
 import { PixelIcon } from '@/components/landing/PixelIcon';
 import page from '@/components/landing/landing.module.css';
+import { EmailCard } from '@/components/contact/EmailCard';
+import { PageFooter } from '@/components/shell/PageFooter';
 import { PortalNavbar } from '@/components/nav/PortalNavbar';
 import { RewindIcon, RewindProvider } from '@/components/shell/RewindToHub';
-import { Emblem } from '@/components/ui/Emblem';
 import { HomeLink } from '@/components/ui/HomeLink';
 import { DirectionProvider } from '@/context/DirectionContext';
-import { PERSONAL_LINKS, PORTAL } from '@/data/portal';
+import { CONTACT } from '@/data/contact';
+import { PERSONAL_LINKS, PORTAL, PORTAL_PATH } from '@/data/portal';
 import { BonusBlocks } from './BonusBlocks';
 import { LinkCard } from './LinkCard';
 import { CopyHandle, XpBadge } from './PlayerTools';
@@ -30,7 +32,7 @@ export function PortalPage({ lang }: { lang: Language }) {
           </a>
           <PortalMotion lang={lang} />
 
-          <PortalNavbar lang={lang} />
+          <PortalNavbar lang={lang} path={PORTAL_PATH} />
 
           <main className={s.stage}>
             <div className={s.column}>
@@ -73,8 +75,11 @@ export function PortalPage({ lang }: { lang: Language }) {
                 <p>{t.lead}</p>
               </header>
               <ul className={s.links}>
+                <li data-boot data-reveal="portal-email" style={{ '--i': 0 } as CSSProperties}>
+                  <EmailCard lang={lang} to="personal" icon="mail" label={CONTACT[lang].email} tone="action" />
+                </li>
                 {PERSONAL_LINKS.map(({ id, href, label, detail, tone }, i) => (
-                  <li key={id} data-boot data-reveal={`portal-${id}`} style={{ '--i': i } as CSSProperties}>
+                  <li key={id} data-boot data-reveal={`portal-${id}`} style={{ '--i': i + 1 } as CSSProperties}>
                     <LinkCard href={href} tone={tone} testId={`link-${id}`}>
                       {[0, 1, 2, 3].map((n) => (
                         <i key={n} className={s.bolt} aria-hidden="true" />
@@ -104,16 +109,7 @@ export function PortalPage({ lang }: { lang: Language }) {
             </section>
           </main>
 
-          <footer className={page.footer}>
-            <div className={page.wrap}>
-              <div className={page.id}>
-                <HomeLink lang={lang} className="-mx-2.5 grid size-11 place-items-center">
-                  <Emblem size={24} />
-                </HomeLink>
-                <bdi>© 2026 PetaByteMind</bdi>
-              </div>
-            </div>
-          </footer>
+          <PageFooter lang={lang} path={PORTAL_PATH} />
         </div>
       </RewindProvider>
     </DirectionProvider>

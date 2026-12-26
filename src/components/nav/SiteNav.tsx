@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from 'react';
 import Link from 'next/link';
 import type { Language } from '@/types';
+import { CONTACT, INFO_PATH } from '@/data/contact';
 import { LANDING } from '@/data/landing';
 import { BrainCharge } from '@/components/motion/BrainCharge';
 import { prefersReducedMotion, trackScroll } from '@/components/motion/scroll';
@@ -161,6 +162,7 @@ export function SiteNav({ lang, path = '', onSwitch, className, floats = false, 
           </HomeLink>
           <nav aria-label={copy.label}>
             <SiteLinks lang={lang} path={path} />
+            <Link href={`/${lang}${INFO_PATH}`}>{CONTACT[lang].info}</Link>
           </nav>
           <SfxToggle lang={lang} row />
           <button type="button" className={s.top} onClick={backToTop}>

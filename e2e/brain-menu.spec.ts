@@ -5,7 +5,7 @@ const LANGS = [
   { lang: 'en', rtl: false, menu: 'PetaByteMind menu', links: ['Hub', 'Ask', 'Follow', 'About'], sfx: 'SFX', top: 'Back to top' },
   { lang: 'ar', rtl: true, menu: 'قائمة PetaByteMind', links: ['المحتوى', 'اسأل', 'تابعنا', 'من أنا'], sfx: 'المؤثرات', top: 'العودة إلى الأعلى' },
 ] as const;
-const PAGES = ['', '/about', '/m11f20'] as const;
+const PAGES = ['', '/about', '/m11f20', '/info'] as const;
 
 const scrollTo = (page: Page, y: number) => page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
 

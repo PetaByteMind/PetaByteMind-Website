@@ -34,10 +34,7 @@ interface PortalCopy {
   portraitAlt: string;
   lead: string;
   handle: string;
-  copy: string;
   copyLabel: string;
-  copied: string;
-  copyFailed: string;
   xp: string;
   dossier: string;
   hub: string;
@@ -57,10 +54,7 @@ export const PORTAL: Record<Language, PortalCopy> = {
     portraitAlt: 'Pixel-art portrait of Mohammed Falah',
     lead: "Mohammed's personal accounts, all on one screen.",
     handle: 'Handle',
-    copy: 'Copy',
     copyLabel: 'Copy the handle @M11F20',
-    copied: 'Copied!',
-    copyFailed: 'Could not copy',
     xp: 'Session XP',
     dossier: 'Engineer Dossier',
     hub: 'PetaByteMind Hub',
@@ -78,10 +72,7 @@ export const PORTAL: Record<Language, PortalCopy> = {
     portraitAlt: 'صورة محمد فلاح بأسلوب البكسل',
     lead: 'حسابات محمد الشخصية كلها في شاشة واحدة.',
     handle: 'المعرّف',
-    copy: 'نسخ',
     copyLabel: 'انسخ المعرّف @M11F20',
-    copied: 'تم النسخ!',
-    copyFailed: 'تعذّر النسخ',
     xp: 'نقاط الجلسة XP',
     dossier: 'ملف المهندس',
     hub: 'منصة PetaByteMind',
