@@ -141,16 +141,6 @@
   gap: 16px;
 }
 
-.handle {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  width: fit-content;
-  max-width: 100%;
-  background: rgb(var(--c-well));
-  border: 2px solid rgb(var(--c-accent-soft));
-}
-
 .handleText {
   display: flex;
   align-items: center;
@@ -487,8 +477,8 @@
     line-height: 48px;
   }
 
-  .handle {
-    width: 100%;
+  .tools .handle {
+    width: auto;
   }
 
   .handleText {

@@ -161,6 +161,51 @@ for (const t of LANGS) {
       expect(errors).toEqual([]);
     });
 
+    test('copy buttons and email cards have the depth of the arcade buttons, and nothing cuts their shadow off', async ({ page }) => {
+      const shadow = (testId: string) => page.getByTestId(testId).evaluate((el) => getComputedStyle(el).boxShadow);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`/${lang}/m11f20`);
+      const arcade = await page.getByTestId('player-card').locator(`a[href="/${lang}/about"]`).evaluate((el) => getComputedStyle(el).boxShadow);
+      expect(await shadow('email-personal')).toBe(await shadow('link-x'));
+      expect(await shadow('copy-personal')).toBe(arcade);
+      expect(await page.getByTestId('copy-handle').evaluate((el) => getComputedStyle(el.parentElement!).boxShadow)).toBe(arcade);
+      for (const id of ['copy-personal', 'copy-handle']) {
+        const button = page.getByTestId(id);
+        const sides = () => button.evaluate((el) => [getComputedStyle(el).borderTopColor, getComputedStyle(el).borderBottomColor]);
+        const [light, dark] = await sides();
+        expect(light).not.toBe(dark);
+        await button.hover();
+        await page.mouse.down();
+        if (id === 'copy-personal') {
+          await expect(button).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 2, 2)');
+          expect(await shadow(id)).not.toBe(arcade);
+        } else expect(await sides()).toEqual([dark, light]);
+        await page.mouse.up();
+      }
+
+      for (const path of ['/m11f20', '/info', '/about', '']) {
+        await page.goto(`/${lang}${path}`);
+        if (path === '/about') await page.getByTestId('nav-network').click();
+        await expect(page.locator('[data-testid^="email-"]').first()).toBeVisible();
+        // The room each shadow needs, against every ancestor that could clip or contain it.
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll('[data-testid^="email-"], [data-testid^="copy-"]:not([data-testid$="-toast"])')].flatMap((el) => {
+            const piece = getComputedStyle(el).boxShadow === 'none' ? el.parentElement! : el;
+            const room = piece.matches('[data-tone]') ? 16 : 8;
+            const r = piece.getBoundingClientRect();
+            const clips = [];
+            for (let p = piece.parentElement; p && p !== document.body; p = p.parentElement) {
+              const { overflowX, containerType, clipPath } = getComputedStyle(p);
+              const box = p.getBoundingClientRect();
+              if ((overflowX !== 'visible' || containerType !== 'normal' || clipPath !== 'none') && (r.right + room > box.right + 0.5 || (overflowX === 'visible' && r.bottom + room > box.bottom + 0.5))) clips.push(`${el.getAttribute('data-testid')} in ${p.className}`);
+            }
+            return clips;
+          }),
+        );
+        expect(cut, path || 'home').toEqual([]);
+      }
+    });
+
     test('reduced motion: nothing on the Info page moves or waits', async ({ browser }) => {
       const ctx = await browser.newContext({ reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
       const page = await ctx.newPage();

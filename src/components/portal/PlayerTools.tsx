@@ -1,6 +1,7 @@
 'use client';
 
 import type { Language } from '@/types';
+import contact from '@/components/contact/contact.module.css';
 import { CopyButton } from '@/components/contact/CopyButton';
 import { PixelSprite } from '@/components/ui/PixelSprite';
 import { HANDLE, PORTAL } from '@/data/portal';
@@ -9,7 +10,7 @@ import s from './portal.module.css';
 
 export function CopyHandle({ lang }: { lang: Language }) {
   return (
-    <div className={s.handle}>
+    <div className={`${contact.bar} ${s.handle}`}>
       <bdi dir="ltr" className={s.handleText}>
         {HANDLE}
       </bdi>
