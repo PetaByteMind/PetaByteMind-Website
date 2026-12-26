@@ -126,7 +126,10 @@ for (const { lang, rtl, menu, stages } of LANGS) {
       await expect.poll(() => page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1)).toBe(true);
       await page.waitForTimeout(200);
       await expect(links.nth(2)).toHaveAttribute('aria-current', 'step');
-      await scrollTo(page, 0.5);
+      // Leaving the end forgets the click. The page updates once per frame, so wait until it has seen the move: two jumps
+      // inside one frame look like no move at all.
+      await scrollTo(page, 0);
+      await expect(links.nth(0)).toHaveAttribute('aria-current', 'step');
       await scrollTo(page, 1);
       await expect(links.nth(3)).toHaveAttribute('aria-current', 'step');
     });
