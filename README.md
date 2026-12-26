@@ -12,8 +12,9 @@
 | `/en`, `/ar` | 32-bit RPG homepage (`src/components/landing`, text in `src/data/landing.ts`) |
 | `/en/about`, `/ar/about` | Interactive engineer dossier, described below (text in `src/data/about.ts`) |
 | `/en/m11f20`, `/ar/m11f20` | Mohammed's personal links (`src/components/portal`, links and text in `src/data/portal.ts`) |
+| `/en/info`, `/ar/info` | Contact addresses and what PetaByteMind is (`src/components/info`, text in `src/data/info.ts`, addresses in `src/data/contact.ts`) |
 
-`/` redirects to `/ar` for Arabic browsers and to `/en` for everyone else. The dossier's old addresses, `/ide` and `/[lang]/ide`, redirect permanently to `/about`. `/m11f20` picks a language the same way as `/`, and `/[lang]/links` redirects to `/[lang]/m11f20`.
+`/` redirects to `/ar` for Arabic browsers and to `/en` for everyone else. The dossier's old addresses, `/ide` and `/[lang]/ide`, redirect permanently to `/about`. `/m11f20` and `/info` pick a language the same way as `/`, and `/[lang]/links` redirects to `/[lang]/m11f20`.
 
 ---
 
@@ -67,6 +68,7 @@ Browser ──HTTPS──▶ Worker (workers/entry.ts)
                     ├── /api/presence  ──WebSocket──▶ Durable Object `PresenceRoom` (hibernatable)
                     └── everything else ─▶ Next.js 16 via OpenNext
                           ├── /en, /ar, /*/about SSG, served from static assets
+                          ├── /api/turnstile     Public site key, from the Worker's settings
                           ├── /api/intake        Rate Limit → Turnstile → D1 → Slack (waitUntil)
                           ├── /api/telemetry     GET: request.cf edge info + p75 Web Vitals (KV 60s)
                           │                      POST: RUM beacon sink → D1
@@ -92,7 +94,7 @@ Dossier content ships in the JS bundle (`src/data/about.ts`): the CDN serves the
 
 ```bash
 npm ci
-cp .dev.vars.example .dev.vars          # Turnstile always-pass test secret
+cp .dev.vars.example .dev.vars          # Turnstile always-pass test keys, local only
 npm run db:migrate:local
 npm run dev                             # Next.js dev with D1/KV/rate-limit bindings via Miniflare
 npm run preview                         # Full Worker incl. Durable Object WebSockets on :8787
@@ -130,10 +132,23 @@ The build hook (`wrangler.jsonc` → `build.command` → `scripts/build-worker.s
 | Where | Setting | Value |
 | :--- | :--- | :--- |
 | Build | Build / deploy commands | Defaults (build empty, `npx wrangler deploy`, `npx wrangler versions upload`) |
-| Build → Variables | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Turnstile site key (build-time) |
-| Variables & Secrets | `TURNSTILE_SECRET_KEY` | Turnstile secret (intake returns 503 until set) |
+| Variables & Secrets | `TURNSTILE_SITE_KEY` (Text) | Site key of the Turnstile widget for `petabytemind.com` |
+| Variables & Secrets | `TURNSTILE_SECRET_KEY` (Secret) | Secret key of the same widget |
 | Variables & Secrets | `SLACK_WEBHOOK_URL` | *(optional)* Slack Incoming Webhook |
 | Variables & Secrets | `GITHUB_TOKEN` | *(optional)* read-only token for higher GitHub API limits |
+
+The contact form is switched off, and offers the email address instead, until both Turnstile keys are set. Cloudflare's test keys are refused on the real Worker. Changing a key needs no new build.
+
+**When the form fails**, run `npx wrangler tail petabytemind` and send a request. Each fault logs one line with a `code`:
+
+| Code | Meaning |
+| :--- | :--- |
+| `turnstile_secret_missing`, `turnstile_site_key_missing` | The key is not set on the Worker |
+| `turnstile_secret_is_test_key`, `turnstile_site_key_is_test_key` | A Cloudflare test key was pasted instead of a real one |
+| `turnstile_secret_invalid` | Cloudflare does not know the secret |
+| `turnstile_rejected` | The visitor's check failed, or the two keys are from different widgets |
+| `turnstile_unreachable` | Cloudflare's verification did not answer |
+| `d1_binding_missing`, `d1_table_missing`, `d1_schema_mismatch`, `d1_insert_failed` | The request passed, but D1 could not save it |
 
 In GitHub, mark the `CI` jobs as required checks on `main`.
 

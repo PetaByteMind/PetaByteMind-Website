@@ -34,7 +34,16 @@ export type IntakeInput = z.input<typeof intakeSchema>;
 
 export type IntakeResponse =
   | { ok: true; id: number | null; duplicate: boolean }
-  | { ok: false; error: 'invalid' | 'rate_limited' | 'captcha' | 'unavailable'; message: string };
+  /**
+   * `captcha`: the visitor's check failed. `verification`: ours is broken, so nobody can pass. `unavailable`: the request
+   * could not be saved.
+   */
+  | { ok: false; error: 'invalid' | 'rate_limited' | 'captcha' | 'verification' | 'unavailable'; message: string };
+
+export interface TurnstileKeyResponse {
+  /** Null when the form cannot verify anyone. The reason is only in the Worker's logs. */
+  siteKey: string | null;
+}
 
 export const vitalsBatchSchema = z
   .array(

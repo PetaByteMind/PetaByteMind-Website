@@ -49,6 +49,17 @@ export const PORTAL_META: Record<Language, PageMeta> = {
   },
 };
 
+export const INFO_META: Record<Language, PageMeta> = {
+  en: {
+    title: 'Info & Contact | PetaByteMind',
+    description: 'Contact PetaByteMind: general inquiries, technical support and Mohammed Falah directly. Plus what the platform is about, in English and Arabic.',
+  },
+  ar: {
+    title: 'معلومات وتواصل | PetaByteMind',
+    description: 'تواصل مع PetaByteMind: الاستفسارات العامة والدعم الفني ومحمد فلاح مباشرة، مع نبذة عن المنصة بالعربية والإنجليزية.',
+  },
+};
+
 /** Title, canonical/hreflang links and share cards for one page. `path` is what follows the language, e.g. `/about`. */
 export function pageMetadata(lang: Language, { title, description }: PageMeta, path = ''): Metadata {
   const image = { url: '/brand/og.png', width: 1200, height: 630, alt: 'PetaByteMind circuit-brain emblem' };

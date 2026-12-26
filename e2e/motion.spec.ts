@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { fakeTurnstile } from './turnstile';
 import { renderedFonts, spacedArabic } from './fonts';
 
 const LANGS = [
@@ -228,6 +229,8 @@ for (const { lang, rtl, menu, stages } of LANGS) {
     });
 
     test('dossier: the trace follows the open tab, and every tab shows everything', async ({ page }) => {
+      // Cloudflare's own widget can arrive at any moment and make the page longer than what was scrolled.
+      await fakeTurnstile(page);
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`/${lang}/about`);
       const area = page.getByTestId('workspace-scroller');

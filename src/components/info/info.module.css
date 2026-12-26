@@ -1,0 +1,186 @@
+/* The Info page. Page, buttons and cards come from landing, portal and contact. */
+
+/* Solid, as a circuit trace passes behind it on phones */
+.heading {
+  width: fit-content;
+  background: rgb(var(--c-ground));
+}
+
+.primary {
+  display: grid;
+  grid-template-columns: 144px minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  padding: 32px;
+}
+
+.phone {
+  image-rendering: pixelated;
+}
+
+.body {
+  display: grid;
+  gap: 8px;
+}
+
+.title {
+  color: rgb(var(--c-paper));
+  font: 400 16px/24px var(--font-role-brand);
+  text-transform: uppercase;
+}
+
+.address {
+  width: fit-content;
+  max-width: 100%;
+  margin-block: 8px;
+  padding: 8px 16px;
+  background: rgb(var(--c-well));
+  border: 2px solid rgb(var(--c-spark));
+  color: rgb(var(--c-spark));
+  font: 400 24px/32px var(--font-role-label);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.copyCell {
+  position: relative;
+  display: flex;
+}
+
+/* Beside the button here, as the address is above it */
+.toast {
+  top: 12px;
+  inset-inline-start: calc(100% + 16px);
+}
+
+.channels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+  margin-top: 32px;
+}
+
+.more {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  margin: 12px 8px 0;
+  padding-inline: 12px;
+  background: rgb(var(--c-ground));
+  color: rgb(var(--c-accent-soft));
+  font: 400 16px/24px var(--font-role-label);
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+  text-transform: uppercase;
+}
+
+.more:hover {
+  color: rgb(var(--c-spark));
+}
+
+.about {
+  margin-top: 56px;
+}
+
+.about h2 {
+  width: fit-content;
+  margin-inline: 8px;
+  background: rgb(var(--c-ground));
+}
+
+.about dl {
+  display: grid;
+  gap: 16px;
+  margin: 24px 8px 32px;
+  padding: 24px;
+  background: rgb(var(--c-ground));
+  border: 2px solid rgb(var(--c-edge));
+}
+
+.about dl > div {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 4px 24px;
+}
+
+.about dt {
+  color: rgb(var(--c-spark));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+}
+
+.about dd {
+  color: rgb(var(--c-ink));
+}
+
+.explore {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-inline: 4px;
+}
+
+[lang='ar'] .title {
+  font: 700 28px/44px var(--font-role-display);
+}
+
+[lang='ar'] .more,
+[lang='ar'] .about dt {
+  font: 700 18px/28px var(--font-role-display);
+}
+
+[lang='ar'] .more bdi {
+  font: 400 16px/24px var(--font-role-label);
+}
+
+/* No room beside it, so the message covers the button that was just pressed */
+@media (max-width: 900px) {
+  .toast {
+    inset-inline: 0;
+    display: grid;
+    place-items: center;
+  }
+}
+
+@media (max-width: 760px) {
+  .primary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 24px 16px;
+  }
+
+  .phone {
+    width: 72px;
+    height: 72px;
+  }
+
+  .address {
+    padding-inline: 8px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .actions > *,
+  .copyCell > button,
+  .explore > * {
+    flex: 1 1 100%;
+  }
+
+  .channels {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .about dl {
+    padding: 16px;
+  }
+
+  .about dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

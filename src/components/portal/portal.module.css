@@ -159,44 +159,10 @@
   font: 400 16px/24px var(--font-role-label);
 }
 
-.copy {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding-inline: 12px;
-  background: rgb(var(--c-accent-soft));
-  color: rgb(var(--c-frame));
-  font: 400 16px/24px var(--font-role-label);
-  text-transform: uppercase;
-}
-
-.copy:hover {
-  background: rgb(var(--c-spark));
-}
-
-.copy:active {
-  transform: translate(1px, 1px);
-}
-
+/* Beside the button, where the shared copy button would show it above */
 .toastArea {
-  position: absolute;
   top: 7px;
   inset-inline-start: calc(100% + 16px);
-  z-index: 5;
-  pointer-events: none;
-}
-
-.toast {
-  display: block;
-  padding: 2px 10px;
-  background: rgb(var(--c-ground));
-  border: 2px solid rgb(var(--c-spark));
-  box-shadow: 4px 4px 0 rgb(var(--c-shade));
-  color: rgb(var(--c-spark));
-  font: 400 16px/24px var(--font-role-label);
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .jumps {
@@ -304,7 +270,8 @@
   gap: 24px 32px;
 }
 
-/* WhatsApp: the odd one out, and the direct line */
+/* The two direct lines, email first and WhatsApp last, around the six profiles */
+.links > li:first-child,
 .links > li:last-child {
   grid-column: 1 / -1;
 }
@@ -435,8 +402,6 @@
 
 /* Arabic */
 [lang='ar'] .badge,
-[lang='ar'] .copy,
-[lang='ar'] .toast,
 [lang='ar'] .detail:not([dir='ltr']) {
   font: 700 18px/28px var(--font-role-display);
 }
@@ -535,7 +500,7 @@
     inset-inline-start: 4px;
   }
 
-  .toast {
+  .toastArea > span {
     padding-inline: 4px;
     box-shadow: none;
   }
@@ -567,10 +532,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .nameSpark {
     animation: twinkle 1.2s steps(4) infinite alternate;
-  }
-
-  .toast {
-    animation: toast 160ms steps(4);
   }
 
   .float {
@@ -617,13 +578,6 @@
   .card:hover .bolt,
   .card:focus-visible .bolt {
     animation: glint 320ms step-end;
-  }
-}
-
-@keyframes toast {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 16px, 0);
   }
 }
 

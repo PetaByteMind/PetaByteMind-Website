@@ -1,0 +1,219 @@
+/*
+ * Email buttons and the copy button, on every page. The card's look comes from portal.module.css. Cards and buttons change
+ * layout by their own width, not the screen's, as they sit in columns, panels and footers.
+ */
+
+.copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 12px;
+  background: rgb(var(--c-accent-soft));
+  color: rgb(var(--c-frame));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+}
+
+.copy:hover {
+  background: rgb(var(--c-spark));
+}
+
+.copy:active {
+  transform: translate(1px, 1px);
+}
+
+.toastArea {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.above {
+  bottom: calc(100% + 8px);
+  inset-inline-end: 0;
+}
+
+.toast {
+  display: block;
+  padding: 2px 10px;
+  background: rgb(var(--c-ground));
+  border: 2px solid rgb(var(--c-spark));
+  box-shadow: 4px 4px 0 rgb(var(--c-shade));
+  color: rgb(var(--c-spark));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.address {
+  color: rgb(var(--c-spark));
+  font: 400 16px/24px var(--font-role-label);
+}
+
+/* The address keeps its own direction but lines up with the label above it */
+[dir='rtl'] .address {
+  text-align: right;
+}
+
+/* Card */
+.mail {
+  position: relative;
+  container-type: inline-size;
+}
+
+.mailLink {
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 0 16px;
+  align-content: center;
+  /* Room for the copy button */
+  padding-inline-end: 144px;
+}
+
+.mailLink > span:first-of-type {
+  grid-row: 1 / span 2;
+}
+
+.label {
+  align-self: end;
+}
+
+.note {
+  grid-column: 2;
+  margin-top: 4px;
+  color: rgb(var(--c-ink));
+}
+
+.copyCell {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 28px;
+  margin-top: -22px;
+}
+
+/* Too narrow for the address beside the icon: it gets the full width under it */
+@container (max-width: 520px) {
+  .mailLink {
+    align-content: start;
+    gap: 8px 12px;
+    padding: 14px;
+  }
+
+  .mailLink > span:first-of-type {
+    grid-row: auto;
+  }
+
+  .mailLink .label {
+    align-self: center;
+    /* The copy button is in this corner */
+    padding-inline-end: 52px;
+  }
+
+  .mailLink .address,
+  .mailLink .note {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  /* One pixel less between letters, so the longest address fits a 360px phone in one line */
+  .address {
+    letter-spacing: -1px;
+  }
+
+  .copyCell {
+    top: 28px;
+    inset-inline-end: 22px;
+    margin: 0;
+  }
+
+  .copyText {
+    display: none;
+  }
+}
+
+/* One-row button */
+.chipBox {
+  container-type: inline-size;
+  width: 100%;
+  max-width: 520px;
+}
+
+.chip {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  background: rgb(var(--c-well));
+  border: 2px solid rgb(var(--c-accent-soft));
+}
+
+.chipLink {
+  display: grid;
+  grid-template-columns: 24px auto auto;
+  gap: 0 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  color: rgb(var(--c-accent-soft));
+}
+
+.chipLink:hover {
+  background: rgb(var(--c-panel));
+  color: rgb(var(--c-spark));
+}
+
+.chipLabel {
+  color: rgb(var(--c-paper));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+}
+
+@container (max-width: 470px) {
+  .chipLink {
+    grid-template-columns: 24px 1fr;
+    padding: 6px 10px;
+  }
+
+  .chipLink .address {
+    grid-column: 1 / -1;
+    letter-spacing: -1px;
+  }
+
+  .chip .copyText {
+    display: none;
+  }
+}
+
+/* The dossier's panel on a small phone: the copy button moves under the address */
+@container (max-width: 270px) {
+  .chip {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .chip .copyText {
+    display: inline;
+  }
+}
+
+/* Arabic */
+[lang='ar'] .copy,
+[lang='ar'] .toast,
+[lang='ar'] .chipLabel {
+  font: 700 18px/28px var(--font-role-display);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast 160ms steps(4);
+  }
+}
+
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}

@@ -608,7 +608,8 @@
   gap: 0 32px;
 }
 
-.footer nav a {
+.footer nav a,
+.footLink {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -618,7 +619,9 @@
 }
 
 .footer nav a:hover,
-.footer nav a:focus-visible {
+.footer nav a:focus-visible,
+.footLink:hover,
+.footLink:focus-visible {
   color: rgb(var(--c-spark));
   text-decoration: underline 2px;
   text-underline-offset: 6px;
@@ -626,6 +629,20 @@
 
 .handle {
   color: rgb(var(--c-spark));
+}
+
+/* Support, and the way to every other address */
+.contact {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  padding-block: 8px;
+}
+
+.contact > :first-child {
+  flex: 0 1 520px;
 }
 
 [lang='ar'] .more,

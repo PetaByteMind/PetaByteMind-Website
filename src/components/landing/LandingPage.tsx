@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { Language } from '@/types';
+import { SupportButton } from '@/components/contact/EmailCard';
+import { CONTACT, INFO_PATH } from '@/data/contact';
 import { LANDING, SOCIAL_LINKS } from '@/data/landing';
 import { AskForm } from './AskForm';
 import { Corners } from './Corners';
@@ -171,6 +173,12 @@ export function LandingPage({ lang }: { lang: Language }) {
               </a>
             ))}
           </nav>
+          <div className={s.contact} data-testid="footer-contact">
+            <SupportButton lang={lang} />
+            <Link href={`/${lang}${INFO_PATH}`} className={s.footLink}>
+              {CONTACT[lang].info}
+            </Link>
+          </div>
         </div>
       </footer>
     </div>

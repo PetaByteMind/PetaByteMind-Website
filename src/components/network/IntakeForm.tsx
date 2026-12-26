@@ -3,13 +3,16 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { useDirection } from '@/context/DirectionContext';
+import { EMAILS } from '@/data/contact';
 import { useWorkspace } from '@/context/WorkspaceContext';
 import { TurnstileWidget } from './TurnstileWidget';
 import type { InquiryType, IntakeResponse, Region } from '@/lib/contracts';
 import { Button } from '@/components/ui/Button';
 import { fieldInput, fieldLabel } from '@/components/ui/field';
 
-type FormError = 'challenge' | 'invalid' | 'rate_limited' | 'captcha' | 'unavailable' | 'network';
+type FormError = 'challenge' | 'invalid' | 'rate_limited' | 'captcha' | 'verification' | 'unavailable' | 'network';
+/** Not something the sender can fix, so these also offer the email address. */
+const OUR_FAULT: readonly FormError[] = ['verification', 'unavailable'];
 type Phase = { kind: 'idle' } | { kind: 'sending' } | { kind: 'done'; duplicate: boolean } | { kind: 'error'; error: FormError };
 
 export function IntakeForm() {
@@ -21,6 +24,8 @@ export function IntakeForm() {
   const [region, setRegion] = useState<Region>('MENA_TO_NA');
   const [token, setToken] = useState<string | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
+  /** The verification cannot run, so sending would only fail. */
+  const [blocked, setBlocked] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: 'idle' });
   const t = copy.form;
 
@@ -31,21 +36,18 @@ export function IntakeForm() {
       return;
     }
     setPhase({ kind: 'sending' });
-    try {
-      const res = await fetch('/api/intake', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ handle, email, discipline: inquiry, corridor: region, turnstileToken: token, website }),
-      });
-      const data = (await res.json()) as IntakeResponse;
-      setPhase(data.ok ? { kind: 'done', duplicate: data.duplicate } : { kind: 'error', error: data.error });
-    } catch {
-      setPhase({ kind: 'error', error: 'network' });
-    } finally {
-      // Turnstile tokens are single-use.
-      setToken(null);
-      setResetSignal((n) => n + 1);
-    }
+    const res = await fetch('/api/intake', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ handle, email, discipline: inquiry, corridor: region, turnstileToken: token, website }),
+    }).catch(() => null);
+    // An answer that is not JSON is a crashed server, not a lost connection.
+    const data = (await res?.json().catch(() => null)) as IntakeResponse | null | undefined;
+    if (data?.ok) setPhase({ kind: 'done', duplicate: data.duplicate });
+    else setPhase({ kind: 'error', error: data?.error ?? (res ? 'unavailable' : 'network') });
+    // Turnstile tokens are single-use.
+    setToken(null);
+    setResetSignal((n) => n + 1);
   };
 
   if (phase.kind === 'done') {
@@ -171,21 +173,38 @@ export function IntakeForm() {
         </div>
       </fieldset>
 
-      <TurnstileWidget onToken={setToken} language={language} resetSignal={resetSignal} />
+      {blocked ? (
+        <Problem text={t.blocked} email />
+      ) : (
+        <TurnstileWidget onToken={setToken} onFail={() => setBlocked(true)} language={language} resetSignal={resetSignal} />
+      )}
 
-      {phase.kind === 'error' && (
-        <p className="flex items-start gap-2 border-2 border-danger p-3 text-sm text-danger" role="alert">
-          <AlertTriangle className="mt-0.5 w-4 h-4" />
-          {phase.error === 'challenge' ? t.challenge : t.errors[phase.error]}
-        </p>
+      {phase.kind === 'error' && !blocked && (
+        <Problem text={phase.error === 'challenge' ? t.challenge : t.errors[phase.error]} email={OUR_FAULT.includes(phase.error)} />
       )}
 
       <p className="text-sm leading-relaxed text-ink">{t.next}</p>
 
-      <Button type="submit" variant="primary" disabled={phase.kind === 'sending'} className="w-full justify-center">
+      <Button type="submit" variant="primary" disabled={blocked || phase.kind === 'sending'} className="w-full justify-center">
         <Send className="w-4 h-4 rtl:-scale-x-100" />
         {phase.kind === 'sending' ? t.sending : t.submit}
       </Button>
     </form>
+  );
+}
+
+function Problem({ text, email }: { text: string; email: boolean }) {
+  return (
+    <p className="flex items-start gap-2 border-2 border-danger p-3 text-sm text-danger" role="alert">
+      <AlertTriangle className="mt-0.5 w-4 h-4 shrink-0" />
+      <span className="min-w-0">
+        {text}{' '}
+        {email && (
+          <a href={`mailto:${EMAILS.info}`} dir="ltr" className="inline-block py-1 font-semibold text-accent-soft underline underline-offset-4 hover:text-spark">
+            {EMAILS.info}
+          </a>
+        )}
+      </span>
+    </p>
   );
 }
