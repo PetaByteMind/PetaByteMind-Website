@@ -12,13 +12,14 @@ import type { PublicMember } from '@/lib/contracts';
 import { buttonClass } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { WorkspaceHeader } from './WorkspaceHeader';
+import { WorkspaceFrame } from '@/components/motion/WorkspaceFrame';
 
 export function NetworkWorkspace() {
   const { copy } = useDirection();
   const t = copy.network;
 
   return (
-    <div className="w-full h-full space-y-4 p-3 md:p-4 overflow-y-auto">
+    <WorkspaceFrame>
       <WorkspaceHeader code={copy.nav.network.code} title={t.title} lead={t.lead} sprite="hex-coin" />
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
@@ -26,7 +27,7 @@ export function NetworkWorkspace() {
           <OrangePhone />
         </div>
 
-        <Panel className="min-w-0 p-4 lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <Panel className="min-w-0 p-4 lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1" data-reveal="request">
           <ReticleCorner position="top-left" />
           <h2 className="type-label mb-4 flex items-center gap-2 border-b border-edge pb-3 text-ink">
             <Send className="w-4 h-4 text-accent rtl:-scale-x-100" />
@@ -44,7 +45,7 @@ export function NetworkWorkspace() {
           <SpotlightsPanel />
         </div>
       </div>
-    </div>
+    </WorkspaceFrame>
   );
 }
 
@@ -54,7 +55,7 @@ function OrangePhone() {
   const t = copy.network.phone;
 
   return (
-    <Panel className="flex items-start gap-4 bg-panel p-4" data-testid="orange-phone">
+    <Panel className="flex items-start gap-4 bg-panel p-4" data-testid="orange-phone" data-reveal="orange-phone">
       <ReticleCorner position="top-left" />
       <Image src="/brand/sprites/orange-phone.svg" width={72} height={72} alt="" className="shrink-0 [image-rendering:pixelated]" />
       <div className="min-w-0">
@@ -75,7 +76,7 @@ function PresencePanel() {
   const t = copy.network.presence;
 
   return (
-    <Panel className="p-4" data-testid="presence-panel">
+    <Panel className="p-4" data-testid="presence-panel" data-reveal="presence">
       <ReticleCorner position="top-left" />
       <div className="mb-3 flex items-center justify-between gap-2 border-b border-edge pb-3">
         <h2 className="type-label flex items-center gap-2 text-ink">

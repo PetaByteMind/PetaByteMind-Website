@@ -1,0 +1,743 @@
+/*
+ * Mohammed's personal links page, and the link on his name. Panels, buttons and footer come from landing.module.css;
+ * colours, bevels and font roles from src/app/globals.css. Loops move in steps, and only transform and opacity change.
+ */
+
+/* His name, on the homepage and the dossier */
+.nameLink {
+  position: relative;
+  display: inline-block;
+  /* The side room holds the star. The text still lines up with whatever is below it. */
+  padding: 0 14px 6px;
+  margin-inline-start: -14px;
+  background: repeating-linear-gradient(90deg, rgb(var(--c-spark)) 0 8px, transparent 0 12px) center bottom / calc(100% - 28px) 4px no-repeat;
+}
+
+/* A taller target than the text */
+.nameLink::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
+.nameLink:hover {
+  color: rgb(var(--c-accent-soft));
+  transform: translate(-1px, -1px);
+}
+
+.nameLink:active {
+  transform: translate(1px, 1px);
+}
+
+.nameLink:focus-visible {
+  outline: 4px solid rgb(var(--c-spark));
+  outline-offset: 4px;
+}
+
+.nameSpark {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: 0;
+}
+
+/* Page */
+.portal {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.portal > header {
+  width: 100%;
+}
+
+.portal > footer {
+  margin-top: auto;
+}
+
+.stage {
+  position: relative;
+  padding-block: 40px 56px;
+}
+
+.column {
+  width: 100%;
+  max-width: 912px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+/* Player card */
+.player {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 16px 32px;
+  padding: 24px;
+}
+
+.portrait {
+  grid-row: 1 / 3;
+  align-self: center;
+  overflow: hidden;
+  /* The crop on phones is measured from the left in both languages */
+  direction: ltr;
+  background: rgb(var(--c-ground));
+  box-shadow: 0 0 0 4px rgb(var(--c-frame));
+}
+
+.portrait img {
+  max-width: none;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.badge,
+.xp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  background: rgb(var(--c-frame));
+  border: 2px solid rgb(var(--c-accent));
+  color: rgb(var(--c-accent-soft));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge svg {
+  color: rgb(var(--c-spark));
+}
+
+.xp {
+  border-color: rgb(var(--c-spark));
+  color: rgb(var(--c-spark));
+}
+
+.xp b {
+  font-weight: 400;
+}
+
+.name {
+  margin-top: 16px;
+  color: rgb(var(--c-spark));
+  font: 400 24px/32px var(--font-role-brand);
+  text-shadow: var(--drop-text);
+  text-transform: uppercase;
+}
+
+.role {
+  color: rgb(var(--c-paper));
+}
+
+.tools {
+  display: grid;
+  gap: 16px;
+}
+
+.handle {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  background: rgb(var(--c-well));
+  border: 2px solid rgb(var(--c-accent-soft));
+}
+
+.handleText {
+  display: flex;
+  align-items: center;
+  padding-inline: 16px;
+  color: rgb(var(--c-paper));
+  font: 400 16px/24px var(--font-role-label);
+}
+
+.copy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 12px;
+  background: rgb(var(--c-accent-soft));
+  color: rgb(var(--c-frame));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+}
+
+.copy:hover {
+  background: rgb(var(--c-spark));
+}
+
+.copy:active {
+  transform: translate(1px, 1px);
+}
+
+.toastArea {
+  position: absolute;
+  top: 7px;
+  inset-inline-start: calc(100% + 16px);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.toast {
+  display: block;
+  padding: 2px 10px;
+  background: rgb(var(--c-ground));
+  border: 2px solid rgb(var(--c-spark));
+  box-shadow: 4px 4px 0 rgb(var(--c-shade));
+  color: rgb(var(--c-spark));
+  font: 400 16px/24px var(--font-role-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.jumps > * {
+  flex: 1 1 auto;
+}
+
+/* Bonus blocks: a strip of their own */
+.bonus {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  max-width: 560px;
+  height: 128px;
+  margin-inline: auto;
+}
+
+.block {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+}
+
+.block:active .float {
+  transform: translateY(-4px);
+}
+
+.burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.burst > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.burst > b {
+  position: relative;
+  top: -44px;
+}
+
+/* A trace drawn 384x48, with sparks 8px square that follow its corners */
+.trace {
+  position: absolute;
+  width: 384px;
+  height: 48px;
+  background: url('/brand/sprites/traces.svg') 0 0 / 384px 48px no-repeat;
+  /* The drawing reads left to right in both languages */
+  direction: ltr;
+}
+
+.trace > i {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  background: rgb(var(--c-spark));
+  opacity: 0;
+}
+
+.trace > i + i {
+  background: rgb(var(--c-paper));
+}
+
+.bonusTrace {
+  inset-inline: 0;
+  bottom: 0;
+  width: auto;
+  max-width: 384px;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+/* Links */
+.heading {
+  margin: 0 8px 24px;
+}
+
+.heading h2,
+.heading p {
+  width: fit-content;
+  background: rgb(var(--c-ground));
+}
+
+.heading p {
+  margin-top: 8px;
+}
+
+.links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+
+/* WhatsApp: the odd one out, and the direct line */
+.links > li:last-child {
+  grid-column: 1 / -1;
+}
+
+.card {
+  --bg: rgb(var(--c-accent));
+  --hi: rgb(var(--c-accent-soft));
+  --lo: rgb(var(--c-accent-low));
+  position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 88px;
+  margin: 8px;
+  padding: 12px 20px;
+  background: rgb(var(--c-panel));
+  box-shadow: var(--bevel-panel), var(--drop-panel);
+}
+
+.card[data-tone='spark'] {
+  --bg: rgb(var(--c-spark));
+  --hi: rgb(var(--c-paper));
+  --lo: rgb(var(--c-action));
+}
+
+.card[data-tone='action'] {
+  --bg: rgb(var(--c-action));
+  --hi: rgb(var(--c-action-high));
+  --lo: rgb(var(--c-action-low));
+}
+
+.card:hover {
+  background: rgb(var(--c-panel-high));
+}
+
+.card:active {
+  transform: translate(1px, 1px);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: var(--bg);
+  border: 4px solid;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 4px rgb(var(--c-frame));
+  color: rgb(var(--c-frame));
+}
+
+.label {
+  display: block;
+  color: rgb(var(--c-paper));
+  font: 400 16px/24px var(--font-role-brand);
+  text-transform: uppercase;
+}
+
+.detail {
+  display: block;
+  color: rgb(var(--c-spark));
+  font: 400 16px/24px var(--font-role-label);
+  text-align: start;
+}
+
+/* The handle keeps its own direction but lines up with the label above it */
+[dir='rtl'] .detail[dir='ltr'] {
+  text-align: right;
+}
+
+.chevron {
+  color: rgb(var(--c-action));
+}
+
+.card:hover .chevron,
+.card:focus-visible .chevron {
+  color: rgb(var(--c-spark));
+}
+
+.bolt {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: rgb(var(--c-action));
+  outline: 2px solid rgb(var(--c-frame));
+}
+
+.bolt:nth-of-type(odd) {
+  left: 0;
+}
+
+.bolt:nth-of-type(even) {
+  right: 0;
+}
+
+.bolt:nth-of-type(-n + 2) {
+  top: 0;
+}
+
+.bolt:nth-of-type(n + 3) {
+  bottom: 0;
+}
+
+.card:hover .bolt,
+.card:focus-visible .bolt {
+  background: rgb(var(--c-spark));
+}
+
+/* Flying sprites: fixed behind the page, moved by PortalMotion */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky > div {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.sky > div > span {
+  position: absolute;
+}
+
+/* Arabic */
+[lang='ar'] .badge,
+[lang='ar'] .copy,
+[lang='ar'] .toast,
+[lang='ar'] .detail:not([dir='ltr']) {
+  font: 700 18px/28px var(--font-role-display);
+}
+
+[lang='ar'] .name {
+  font: 800 40px/60px var(--font-role-display);
+}
+
+[lang='ar'] .label {
+  font: 700 24px/36px var(--font-role-display);
+}
+
+/* Wide margins: the blocks float out there instead */
+@media (min-width: 1200px) {
+  .stage {
+    padding-block: 56px 72px;
+  }
+
+  .column + .bonus {
+    display: block;
+    position: static;
+    height: 56px;
+  }
+
+  .bonusTrace {
+    display: none;
+  }
+
+  .block {
+    position: absolute;
+    /* The middle of the margin beside the 912px column */
+    inset-inline-start: calc((100% - 912px) / 4 - 32px);
+    top: 22%;
+  }
+
+  .block:nth-of-type(2) {
+    inset-inline: auto calc((100% - 912px) / 4 - 32px);
+    top: 46%;
+  }
+
+  .block:nth-of-type(3) {
+    top: 74%;
+  }
+}
+
+@media (max-width: 760px) {
+  .links {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .player {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    padding: 24px 16px;
+  }
+
+  .portrait {
+    grid-row: auto;
+    align-self: start;
+    width: 96px;
+    height: 112px;
+  }
+
+  /* Centred on the face */
+  .portrait img {
+    margin-left: -52px;
+  }
+
+  .tools {
+    grid-column: 1 / -1;
+  }
+
+  .name {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  [lang='ar'] .name {
+    margin-top: 4px;
+    font-size: 32px;
+    line-height: 48px;
+  }
+
+  .handle {
+    width: 100%;
+  }
+
+  .handleText {
+    flex: 1;
+  }
+
+  /* No room beside the button, so it shows over the handle that was just copied */
+  .toastArea {
+    inset-inline-start: 4px;
+  }
+
+  .toast {
+    padding-inline: 4px;
+    box-shadow: none;
+  }
+
+  .jumps {
+    gap: 12px;
+  }
+
+  .jumps > * {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .stage {
+    padding-top: 32px;
+  }
+
+  .badge {
+    display: none;
+  }
+
+  .card {
+    gap: 12px;
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nameSpark {
+    animation: twinkle 1.2s steps(4) infinite alternate;
+  }
+
+  .toast {
+    animation: toast 160ms steps(4);
+  }
+
+  .float {
+    animation: bob 1.6s steps(4) infinite alternate;
+  }
+
+  .block:nth-of-type(2) .float {
+    animation-delay: -0.9s;
+  }
+
+  .burst > span {
+    animation: burst 480ms steps(6);
+  }
+
+  .burst > b {
+    animation: tag 800ms steps(6);
+  }
+
+  .bob {
+    animation: bob 1.6s steps(4) infinite alternate;
+  }
+
+  .twinkle {
+    animation: twinkle 1.2s steps(4) infinite alternate;
+  }
+
+  .drift {
+    animation: drift 4.8s steps(6) infinite;
+  }
+
+  .trace > i {
+    animation: run 3.2s steps(6) infinite;
+  }
+
+  .trace > i + i {
+    animation-delay: -1.6s;
+  }
+
+  .card:hover .chevron,
+  .card:focus-visible .chevron {
+    animation: fly 480ms steps(4) infinite;
+  }
+
+  .card:hover .bolt,
+  .card:focus-visible .bolt {
+    animation: glint 320ms step-end;
+  }
+}
+
+@keyframes toast {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+}
+
+@keyframes bob {
+  to {
+    transform: translate3d(0, -12px, 0);
+  }
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.25;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes drift {
+  25% {
+    transform: translate3d(12px, -12px, 0);
+  }
+
+  50% {
+    transform: translate3d(0, -24px, 0);
+  }
+
+  75% {
+    transform: translate3d(-12px, -12px, 0);
+  }
+}
+
+@keyframes burst {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: visible;
+    opacity: 0;
+    transform: translate3d(var(--x), var(--y), 0);
+  }
+}
+
+@keyframes tag {
+  from {
+    visibility: visible;
+    transform: translate3d(0, 16px, 0);
+  }
+
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -16px, 0);
+  }
+
+  to {
+    visibility: visible;
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+  }
+}
+
+/* Along the trace: 80px across, 16px up, 160px across, 16px down, 144px across */
+@keyframes run {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  20% {
+    transform: translate3d(80px, 0, 0);
+  }
+
+  24% {
+    transform: translate3d(80px, -16px, 0);
+  }
+
+  60% {
+    transform: translate3d(240px, -16px, 0);
+  }
+
+  64% {
+    transform: translate3d(240px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(376px, 0, 0);
+  }
+}
+
+@keyframes fly {
+  to {
+    transform: translate3d(8px, 0, 0);
+  }
+}
+
+[dir='rtl'] .card:hover .chevron,
+[dir='rtl'] .card:focus-visible .chevron {
+  animation-name: fly-rtl;
+}
+
+@keyframes fly-rtl {
+  to {
+    transform: translate3d(-8px, 0, 0);
+  }
+}
+
+@keyframes glint {
+  0%,
+  50% {
+    background: rgb(var(--c-paper));
+  }
+
+  25%,
+  75% {
+    background: rgb(var(--c-spark));
+  }
+}

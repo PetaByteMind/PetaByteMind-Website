@@ -11,6 +11,7 @@ import { Button, buttonClass } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
 import { TagList } from '@/components/ui/Tag';
 import { WorkspaceHeader } from './WorkspaceHeader';
+import { WorkspaceFrame } from '@/components/motion/WorkspaceFrame';
 
 export function DossierWorkspace() {
   const { copy, language } = useDirection();
@@ -18,7 +19,7 @@ export function DossierWorkspace() {
   const t = copy.dossier;
 
   return (
-    <div className="w-full h-full space-y-4 p-3 md:p-4 overflow-y-auto">
+    <WorkspaceFrame>
       <WorkspaceHeader code={copy.nav.dossier.code} title={t.title} lead={t.lead} sprite="data-cube">
         <CvAction />
       </WorkspaceHeader>
@@ -77,7 +78,7 @@ export function DossierWorkspace() {
           ))}
         </ol>
       </Card>
-    </div>
+    </WorkspaceFrame>
   );
 }
 
@@ -113,7 +114,7 @@ function CvAction() {
 
 function Card({ icon: Icon, title, testId, children }: { icon: LucideIcon; title: string; testId: string; children: React.ReactNode }) {
   return (
-    <Panel className="p-4" data-testid={testId}>
+    <Panel className="p-4" data-testid={testId} data-reveal={testId}>
       <ReticleCorner position="top-left" />
       <h2 className="type-label mb-4 flex items-center gap-2 border-b border-edge pb-3 text-ink">
         <Icon className="w-4 h-4 text-accent" />

@@ -16,7 +16,7 @@ export function ReticleCorner({ label, position = 'top-left' }: ReticleCornerPro
   const isEnd = position.endsWith('right');
 
   return (
-    <div className={`absolute pointer-events-none w-3 h-3 bg-accent border-4 border-action z-20 ${POSITION[position]}`} aria-hidden="true">
+    <div className={`bolt absolute pointer-events-none w-3 h-3 bg-accent border-4 border-action z-20 ${POSITION[position]}`} aria-hidden="true">
       {label && (
         // Positioned by a non-mono wrapper: the global `.font-mono { direction: ltr }` rule would otherwise
         // resolve `start`/`end` against LTR and push RTL labels outside their compartment.

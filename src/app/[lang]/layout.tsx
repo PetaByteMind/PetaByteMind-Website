@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import '../globals.css';
+import '../motion.css';
 import { fontVariables } from '../fonts';
 import { StartAtTop } from '@/components/system/StartAtTop';
 import { WebVitalsReporter } from '@/components/system/WebVitalsReporter';

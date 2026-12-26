@@ -7,6 +7,8 @@
   position: relative;
   display: flow-root;
   overflow-x: clip;
+  /* Keeps the parallax layers, at z-index -1, above this background and below everything else. */
+  isolation: isolate;
   background: rgb(var(--c-ground));
   color: rgb(var(--c-paper));
   font: 400 18px/30px var(--font-role-body);
@@ -234,7 +236,6 @@
   position: relative;
   margin-top: -96px;
   padding-top: 128px;
-  background: url('/brand/sprites/backdrop.svg') center top / 640px 360px;
 }
 
 .hero > .wrap {
@@ -284,10 +285,15 @@
 }
 
 .name .plate {
-  padding: 8px 16px;
+  padding: 8px 2px;
   box-shadow: var(--bevel-plate);
   font: 400 16px/24px var(--font-role-label);
   text-align: center;
+}
+
+/* Centred here, so the link keeps its side room as the plate's padding */
+.name .plateTitle a {
+  margin: 0;
 }
 
 [lang='ar'] .name .plate {
@@ -333,9 +339,18 @@
 .meter {
   --fill: rgb(var(--c-accent));
   --light: rgb(var(--c-accent-soft));
+  position: relative;
   height: 16px;
   margin-top: 4px;
   border: 4px solid rgb(var(--c-frame));
+}
+
+/* Cuts the bar into ten blocks, the same ten the fill moves in */
+.meter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent calc(100% - 2px), rgb(var(--c-frame)) 0) 0 0 / 10% 100%;
 }
 
 .meter > i {
@@ -345,7 +360,14 @@
   border-top: 4px solid var(--light);
   /* Fills from the reading start: left in English, right in Arabic */
   transform-origin: left;
-  animation: fill 0.8s steps(10);
+  animation: fill 0.6s steps(10);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .meter[data-state='wait'] > i {
+    transform: scaleX(0);
+    animation: none;
+  }
 }
 
 [dir='rtl'] .meter > i {
@@ -416,12 +438,14 @@
 }
 
 .hub header {
+  position: relative;
   max-width: 68ch;
   margin: 0 8px 40px;
 }
 
 .hub header p {
   margin-top: 16px;
+  background: rgb(var(--c-ground));
 }
 
 .cards {
@@ -475,6 +499,11 @@
   align-items: center;
   padding: 40px;
   background: rgb(var(--c-ground));
+}
+
+.handset {
+  position: relative;
+  width: fit-content;
 }
 
 .ask .big {
@@ -616,6 +645,13 @@
   }
 }
 
+/* Room for the stage checkpoints, until the page is wide enough to have it anyway */
+@media (min-width: 1024px) {
+  .wrap {
+    padding-inline: clamp(24px, calc(72px - (100vw - 1248px) / 2), 72px);
+  }
+}
+
 @media (max-width: 1220px) {
   .cards {
     grid-template-columns: minmax(0, 1fr);
@@ -665,6 +701,9 @@
   .phone {
     width: 216px;
     height: 216px;
+  }
+
+  .handset {
     margin-inline: auto;
   }
 

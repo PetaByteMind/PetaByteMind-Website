@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { renderedFonts, spacedArabic } from './fonts';
+import { openPalette } from './palette';
 
 const TABS = ['cmd', 'vault', 'dossier', 'network'] as const;
 const SKILLS = ['frontend', 'backend', 'systems', 'ai', 'media'] as const;
@@ -41,9 +42,9 @@ const VIEWPORTS = [
 function spills(page: Page) {
   return page.evaluate(() => {
     const main = document.querySelector('main')!.getBoundingClientRect();
-    const scroller = document.querySelector('main > div')!;
+    const scroller = document.querySelector('[data-testid="workspace-scroller"]')!;
     const out = [...document.querySelectorAll<HTMLElement>('.app-shell *')]
-      .filter((el) => !el.matches('input[name="website"], [data-testid="turnstile"] *, svg *') && el.offsetParent !== null)
+      .filter((el) => !el.matches('input[name="website"], [data-testid="turnstile"] *, [data-clipped] *, svg *') && el.offsetParent !== null)
       .filter((el) => {
         const r = el.getBoundingClientRect();
         if (!r.width) return false;
@@ -250,15 +251,13 @@ for (const { lang, dir, other, title, headings, labels, skills, education, cvReq
 
     test('command palette: opens, filters, moves by keyboard and jumps', async ({ page }) => {
       await page.goto(`/${lang}/about`);
-      const palette = page.getByTestId('command-palette');
+      const palette = await openPalette(page);
       const input = palette.getByRole('combobox');
-      await page.keyboard.press('Control+k');
-      await expect(input).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(palette).toHaveCount(0);
 
       await page.getByTestId('open-palette').click();
-      await expect(palette.getByRole('option')).toHaveCount(12);
+      await expect(palette.getByRole('option')).toHaveCount(13);
       await palette.getByRole('option', { name: labels.dossier }).click();
       await expect(page.getByRole('heading', { level: 1, name: headings.dossier })).toBeVisible();
 

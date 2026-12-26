@@ -193,8 +193,9 @@ test('the Rewind button has a hard shadow, presses in by a pixel and shows the y
   await expect(rewind).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 1, 1)');
 });
 
-test('the brain emblem still goes straight home, without the rewind', async ({ page }) => {
+test('Home in the brain menu goes straight home, without the rewind', async ({ page }) => {
   await openFrozen(page, 'en');
-  await page.getByTestId('navbar').getByRole('link', { name: 'PetaByteMind home' }).click();
+  await page.getByRole('button', { name: 'PetaByteMind menu' }).click();
+  await page.locator('#brain-menu').getByRole('link', { name: 'PetaByteMind home' }).click();
   await expectHub(page, 'en');
 });

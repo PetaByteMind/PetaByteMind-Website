@@ -35,7 +35,9 @@ function look(page: Page) {
       return [c.backgroundColor, c.color, c.boxShadow, c.border, c.padding, c.gap, c.fontFamily, c.fontSize, `${el.getBoundingClientRect().height}px`];
     };
     const bar = header.firstElementChild!;
-    return [bar, ...bar.firstElementChild!.children, bar.lastElementChild!, ...bar.lastElementChild!.children].map(pick);
+    // The name is only compared where every page has room for it.
+    const [emblem, name] = bar.firstElementChild!.children;
+    return [bar, emblem, ...(innerWidth > 860 ? [name.firstElementChild!] : []), bar.lastElementChild!, ...bar.lastElementChild!.children].map(pick);
   });
 }
 
@@ -94,7 +96,7 @@ for (const { lang, other, dir, current, next, commands, vault, otherVault } of L
             const bar = header.firstElementChild!;
             const box = (el: Element) => el.getBoundingClientRect();
             const outer = box(bar);
-            const parts = [...bar.children].map(box).sort((a, b) => a.left - b.left);
+            const parts = [...bar.children].map(box).filter((r) => r.width).sort((a, b) => a.left - b.left);
             const targets = [...bar.querySelectorAll('a, button')].map(box).filter((r) => r.width);
             return {
               page: document.documentElement.scrollWidth - innerWidth,

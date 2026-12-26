@@ -14,7 +14,7 @@ interface Props {
 /** Title block at the top of each tab. */
 export function WorkspaceHeader({ code, title, lead, sprite, children }: Props) {
   return (
-    <Panel className="p-4 md:p-6">
+    <Panel className="p-4 md:p-6" data-reveal={code}>
       <ReticleCorner position="top-left" />
       <ReticleCorner position="top-right" label={code} />
       <div className="flex items-start gap-4">

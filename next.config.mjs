@@ -20,6 +20,15 @@ const nextConfig = {
         permanent: false,
       },
       { source: '/', destination: '/en', permanent: false },
+      // Short addresses for Mohammed's personal links. The first follows the browser's language, like the homepage.
+      {
+        source: '/m11f20',
+        has: [{ type: 'header', key: 'accept-language', value: '^ar.*' }],
+        destination: '/ar/m11f20',
+        permanent: false,
+      },
+      { source: '/m11f20', destination: '/en/m11f20', permanent: false },
+      { source: '/:lang(en|ar)/links', destination: '/:lang/m11f20', permanent: true },
       // The engineer dossier used to live at /ide.
       { source: '/ide', destination: '/en/about', permanent: true },
       { source: '/:lang(en|ar)/ide', destination: '/:lang/about', permanent: true },

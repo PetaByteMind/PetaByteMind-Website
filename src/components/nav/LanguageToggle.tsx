@@ -1,8 +1,6 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { MouseEvent } from 'react';
 import Link from 'next/link';
 import type { Language } from '@/types';
-import { Emblem } from '@/components/ui/Emblem';
-import { HomeLink } from '@/components/ui/HomeLink';
 import s from './nav.module.css';
 
 const LANGUAGES = [
@@ -18,24 +16,6 @@ interface ToggleProps {
   onSwitch?: (lang: Language) => void;
   onSelect?: () => void;
   testId?: string;
-}
-
-/** The one top bar, on the homepage and the dossier: emblem and name, the page's own controls, then the language. */
-export function SiteBar({ children, ...toggle }: ToggleProps & { children: ReactNode }) {
-  return (
-    <div className={s.hud}>
-      <HomeLink lang={toggle.lang} className={s.brand}>
-        <span className="border-2 border-accent">
-          <Emblem size={36} />
-        </span>
-        <span dir="ltr" className={s.wordmark}>
-          PetaByteMind
-        </span>
-      </HomeLink>
-      {children}
-      <LanguageToggle {...toggle} />
-    </div>
-  );
 }
 
 export function LanguageToggle({ lang, path = '', onSwitch, onSelect, testId = 'lang-toggle' }: ToggleProps) {
