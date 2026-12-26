@@ -244,7 +244,10 @@ interface AboutCopy {
     submit: string;
     sending: string;
     challenge: string;
-    errors: Record<'invalid' | 'rate_limited' | 'captcha' | 'unavailable' | 'network', string>;
+    /** Shown in place of the verification when it cannot run. An email address follows it. */
+    blocked: string;
+    /** An email address follows `verification` and `unavailable`. */
+    errors: Record<'invalid' | 'rate_limited' | 'captcha' | 'verification' | 'unavailable' | 'network', string>;
     done: { title: string; body: string };
     duplicate: { title: string; body: string };
     again: string;
@@ -380,11 +383,13 @@ export const ABOUT: Record<Language, AboutCopy> = {
       submit: 'Send request',
       sending: 'Sending…',
       challenge: 'Complete the verification above first, then send again.',
+      blocked: 'The verification did not load, so this form cannot send right now. Email us instead:',
       errors: {
         invalid: 'Check the username and email, then send again.',
         rate_limited: 'Too many requests. Wait a minute, then send again.',
         captcha: 'The verification did not pass. Complete it again, then send.',
-        unavailable: 'Requests cannot be saved right now. Try again in a few minutes.',
+        verification: 'The verification is down on our side, so your request was not sent. Email us instead:',
+        unavailable: 'Your request was not saved. Try again in a few minutes, or email us:',
         network: 'No connection. Check your internet, then send again.',
       },
       done: { title: 'Request received', body: 'Saved under {handle}. The reply will come to your email.' },
@@ -519,11 +524,13 @@ export const ABOUT: Record<Language, AboutCopy> = {
       submit: 'أرسل الطلب',
       sending: 'جارٍ الإرسال…',
       challenge: 'أكمل التحقق أعلاه أولًا، ثم أرسل مجددًا.',
+      blocked: 'لم يعمل التحقق، لذلك لا يمكن إرسال النموذج الآن. راسلنا عبر البريد:',
       errors: {
         invalid: 'تأكد من اسم المستخدم والبريد، ثم أرسل مجددًا.',
         rate_limited: 'طلبات كثيرة. انتظر دقيقة، ثم أرسل مجددًا.',
         captcha: 'لم ينجح التحقق. أكمله مجددًا، ثم أرسل.',
-        unavailable: 'لا يمكن حفظ الطلبات الآن. حاول بعد بضع دقائق.',
+        verification: 'التحقق متوقف لخلل عندنا، فلم يُرسل طلبك. راسلنا عبر البريد:',
+        unavailable: 'لم يُحفظ طلبك. حاول بعد بضع دقائق، أو راسلنا عبر البريد:',
         network: 'لا يوجد اتصال. تأكد من الإنترنت، ثم أرسل مجددًا.',
       },
       done: { title: 'وصل طلبك', body: 'حُفظ الطلب باسم {handle}، وسيصلك الرد على بريدك الإلكتروني.' },

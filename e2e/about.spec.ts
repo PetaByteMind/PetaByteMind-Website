@@ -16,6 +16,7 @@ const LANGS = [
     education: ['B.Sc. in Computer Engineering', 'Al-Farabi University, Baghdad', '4th year', '2027'],
     cvRequest: 'Request CV via Network tab', phone: 'Go to the Orange Phone', askTitle: 'The orange phone is on', submit: 'Send request',
     challenge: 'Complete the verification', done: 'Request received', limited: 'Too many requests',
+    blocked: 'The verification did not load', verification: 'The verification is down on our side', unavailable: 'Your request was not saved',
   },
   {
     lang: 'ar', dir: 'rtl', other: 'en', title: 'محمد فلاح | ملف المهندس التفاعلي | PetaByteMind',
@@ -25,10 +26,24 @@ const LANGS = [
     education: ['بكالوريوس هندسة الحاسوب', 'جامعة الفارابي، بغداد', 'المرحلة الرابعة', '2027'],
     cvRequest: 'اطلب السيرة عبر قسم التعاون', phone: 'اذهب إلى الهاتف البرتقالي', askTitle: 'الهاتف البرتقالي بانتظارك', submit: 'أرسل الطلب',
     challenge: 'أكمل التحقق', done: 'وصل طلبك', limited: 'طلبات كثيرة',
+    blocked: 'لم يعمل التحقق', verification: 'التحقق متوقف لخلل عندنا', unavailable: 'لم يُحفظ طلبك',
   },
 ] as const;
 
 const TOOLS = { frontend: 'Next.js App Router', backend: 'Durable Objects', systems: 'URLLC / mMTC / eMBB', ai: 'ResNet-50', media: 'DaVinci Resolve' } as const;
+
+const SITE_KEY = '0x4AAAAAAAsmokeTestKey';
+
+/** Stands in for Cloudflare: the Worker's key and a widget that passes when told to. */
+async function fakeTurnstile(page: Page, key: string | null = SITE_KEY) {
+  await page.route('**/api/turnstile', (route) => route.fulfill({ status: key ? 200 : 503, json: { siteKey: key } }));
+  await page.route('**/turnstile/v0/api.js*', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: `let o; window.turnstile = { render: (el, opts) => { o = opts; window.turnstileOptions = opts; window.passTurnstile = () => o.callback('test-token'); return 'w'; }, reset: () => o.callback('test-token'), remove: () => {} };`,
+    }),
+  );
+}
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
@@ -93,7 +108,7 @@ test.describe('routing', () => {
   });
 });
 
-for (const { lang, dir, other, title, headings, labels, skills, education, cvRequest, phone, askTitle, submit, challenge, done, limited } of LANGS) {
+for (const { lang, dir, other, title, headings, labels, skills, education, cvRequest, phone, askTitle, submit, challenge, done, limited, blocked, verification, unavailable } of LANGS) {
   test.describe(`/${lang}/about`, () => {
     test('is server-rendered with its own title, share tags and language links', async ({ request }) => {
       const html = await (await request.get(`/${lang}/about`)).text();
@@ -200,13 +215,8 @@ for (const { lang, dir, other, title, headings, labels, skills, education, cvReq
     });
 
     test('the request form sends the right fields and explains every outcome', async ({ page }) => {
-      // Stand in for Cloudflare: a widget that passes at once, and an API that first refuses and then accepts.
-      await page.route('**/turnstile/v0/api.js*', (route) =>
-        route.fulfill({
-          contentType: 'text/javascript',
-          body: `let cb; window.turnstile = { render: (el, o) => { cb = o.callback; window.passTurnstile = () => cb('test-token'); return 'w'; }, reset: () => cb('test-token'), remove: () => {} };`,
-        }),
-      );
+      // An API that first refuses and then accepts.
+      await fakeTurnstile(page);
       const sent: unknown[] = [];
       await page.route('**/api/intake', (route) => {
         sent.push(route.request().postDataJSON());
@@ -236,6 +246,52 @@ for (const { lang, dir, other, title, headings, labels, skills, education, cvReq
       await expect(page.getByTestId('intake-success')).toContainText(done);
       await expect(page.getByTestId('intake-success')).toContainText('@some.brand_1');
       expect(sent[1]).toEqual({ handle: '@some.brand_1', email: 'brand@example.com', discipline: 'sponsorship', corridor: 'MENA_TO_NA', turnstileToken: 'test-token', website: '' });
+    });
+
+    test('when the fault is ours, the form says which and gives the email address', async ({ page }) => {
+      await page.setViewportSize({ width: 360, height: 780 });
+      await fakeTurnstile(page);
+      const answers = [
+        { status: 503, json: { ok: false, error: 'verification', message: 'x' } },
+        { status: 503, json: { ok: false, error: 'unavailable', message: 'x' } },
+        { status: 500, contentType: 'text/html', body: '<h1>crashed</h1>' },
+      ];
+      await page.route('**/api/intake', (route) => route.fulfill(answers.shift()!));
+      await page.goto(`/${lang}/about`);
+      await openTab(page, 'network');
+      const form = page.getByTestId('intake-form');
+      await form.locator('#intake-inquiry').selectOption('cv_request');
+      await form.locator('#intake-handle').fill('M11F20');
+      await form.locator('#intake-email').fill('me@example.com');
+      await page.waitForFunction(() => 'passTurnstile' in window);
+      // The key comes from the Worker, not from the page's own code.
+      expect(await page.evaluate(() => (window as unknown as { turnstileOptions: { sitekey: string } }).turnstileOptions.sitekey)).toBe(SITE_KEY);
+      await page.evaluate(() => (window as unknown as { passTurnstile: () => void }).passTurnstile());
+      for (const text of [verification, unavailable, unavailable]) {
+        await form.getByRole('button', { name: submit }).click();
+        await expect(form.getByRole('alert')).toContainText(text);
+        await expect(form.getByRole('alert').getByRole('link')).toHaveAttribute('href', 'mailto:info@petabytemind.com');
+        await expect(form.getByRole('button', { name: submit })).toBeEnabled();
+      }
+      expect(await spills(page)).toEqual({ page: 0, workspace: 0, out: [] });
+      await expect(form.locator('#intake-handle')).toHaveValue('M11F20');
+    });
+
+    test('without a working verification the form cannot be sent, and never falls back to a test key', async ({ page }) => {
+      for (const cause of ['no key', 'refused address']) {
+        await page.unrouteAll();
+        await fakeTurnstile(page, cause === 'no key' ? null : SITE_KEY);
+        await page.goto(`/${lang}/about`);
+        await openTab(page, 'network');
+        const form = page.getByTestId('intake-form');
+        if (cause === 'refused address') {
+          await page.waitForFunction(() => 'turnstileOptions' in window);
+          await page.evaluate(() => (window as unknown as { turnstileOptions: { 'error-callback': (code: string) => void } }).turnstileOptions['error-callback']('110200'));
+        } else expect(await page.evaluate(() => 'turnstileOptions' in window)).toBe(false);
+        await expect(form.getByRole('alert')).toContainText(blocked);
+        await expect(form.getByRole('alert').getByRole('link', { name: 'info@petabytemind.com' })).toHaveAttribute('href', 'mailto:info@petabytemind.com');
+        await expect(form.getByRole('button', { name: submit })).toBeDisabled();
+      }
     });
 
     test('video questions are sent back to the Orange Phone', async ({ page }) => {

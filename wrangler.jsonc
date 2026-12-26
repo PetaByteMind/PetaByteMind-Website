@@ -45,12 +45,15 @@
   // Daily 03:17 UTC: prune web-vitals rows older than 30 days.
   "triggers": { "crons": ["17 3 * * *"] },
 
+  // Keeps the text variables set in the dashboard. Without it every deploy deletes them, TURNSTILE_SITE_KEY included.
+  "keep_vars": true,
   "vars": {
     "GITHUB_REPO": "M11F20/PetaByteMind",
     "GITHUB_BRANCH": "main"
   }
-  // Runtime secrets (Dashboard → Worker → Settings → Variables & Secrets), all typed in src/types/env.d.ts:
-  //   TURNSTILE_SECRET_KEY  — intake returns 503 until set (not `required`, so deploys never block on it)
+  // Runtime settings (Dashboard → Worker → Settings → Variables & Secrets), all typed in src/types/env.d.ts:
+  //   TURNSTILE_SITE_KEY    — text. The contact form is switched off until both this and the secret are set
+  //   TURNSTILE_SECRET_KEY  — secret, from the same Turnstile widget. Neither blocks a deploy; test keys are refused
   //   SLACK_WEBHOOK_URL     — optional intake notifications
   //   GITHUB_TOKEN          — optional, raises GitHub API rate limit
 }

@@ -29,6 +29,11 @@ export async function withinLimit(limiter: RateLimit | undefined, key: string): 
   return success;
 }
 
+/** One JSON line per fault, so `wrangler tail` and Workers Logs show and filter by its `code`. Never pass personal data. */
+export function logFailure(area: 'turnstile' | 'intake', code: string, detail?: string) {
+  console.error(JSON.stringify({ level: 'error', area, code, ...(detail && { detail }) }));
+}
+
 export function json(data: unknown, init: ResponseInit & { cache?: string } = {}): Response {
   const headers = new Headers(init.headers);
   headers.set('Content-Type', 'application/json; charset=utf-8');
