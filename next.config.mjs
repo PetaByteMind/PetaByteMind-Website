@@ -1,13 +1,15 @@
-import { readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+// Add the PDF at this path and rebuild: the CV tab then offers a download. Until then it offers a request button.
+const CV_PATH = '/cv/mohammed-falah-cv.pdf';
+const cvUrl = existsSync(new URL(`./public${CV_PATH}`, import.meta.url)) ? CV_PATH : '';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_APP_VERSION: version },
+  env: { NEXT_PUBLIC_CV_URL: cvUrl },
   async redirects() {
     return [
       // Arabic-first browsers land on /ar; everyone else on /en. Non-permanent so the choice stays negotiable.
@@ -18,6 +20,9 @@ const nextConfig = {
         permanent: false,
       },
       { source: '/', destination: '/en', permanent: false },
+      // The engineer dossier used to live at /ide.
+      { source: '/ide', destination: '/en/about', permanent: true },
+      { source: '/:lang(en|ar)/ide', destination: '/:lang/about', permanent: true },
     ];
   },
   async headers() {

@@ -1,0 +1,212 @@
+/*
+ * The top bar shared by the homepage and the dossier, the language switcher, and the homepage's floating menu.
+ * Colours, bevels and font roles come from src/app/globals.css.
+ */
+
+/* Homepage: in normal flow, so it can never stay pinned over the page, even before scripts run. */
+.bar {
+  position: relative;
+  z-index: 10;
+  margin-top: 16px;
+}
+
+/* Scrolled: the floating emblem takes over. The bar keeps its space, so nothing shifts. */
+.bar[data-collapsed] {
+  visibility: hidden;
+}
+
+/* Dossier: a fixed strip above the tabs, with room for the bar's bevel and shadow. */
+.dock {
+  position: relative;
+  z-index: 30;
+  flex: none;
+  padding: 12px 16px 20px;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 8px 24px;
+  min-height: 64px;
+  padding: 4px 16px;
+  background: rgb(var(--c-panel));
+  box-shadow: var(--bevel-panel), var(--drop-panel);
+  color: rgb(var(--c-paper));
+  font: 400 16px/24px var(--font-role-body);
+  white-space: nowrap;
+}
+
+.hud :focus-visible {
+  outline: 4px solid rgb(var(--c-spark));
+  outline-offset: 4px;
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font: 400 16px/24px var(--font-role-brand);
+}
+
+.links {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  font: 400 16px/24px var(--font-role-label);
+}
+
+.links a:hover {
+  background: rgb(var(--c-frame));
+  color: rgb(var(--c-spark));
+}
+
+/* Language switcher: orange is the language to switch to; the pressed-in dark half is the one being read. */
+.lang {
+  display: flex;
+  flex: none;
+  border: 2px solid rgb(var(--c-action));
+  box-shadow: 0 0 0 2px rgb(var(--c-frame)), 4px 4px 0 2px rgb(var(--c-shade));
+}
+
+.lang:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 2px rgb(var(--c-frame)), 3px 3px 0 2px rgb(var(--c-shade));
+}
+
+.lang a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding-inline: 10px;
+  background: rgb(var(--c-action));
+  color: rgb(var(--c-ground));
+  font: 400 16px/24px var(--font-role-label);
+}
+
+.lang a[lang='ar'] {
+  font: 700 18px/28px var(--font-changa), var(--font-role-body);
+}
+
+.lang a:hover {
+  background: rgb(var(--c-spark));
+}
+
+.lang a[aria-current] {
+  background: rgb(var(--c-ground));
+  color: rgb(var(--c-action));
+}
+
+/* Keeps the ring above the other half */
+.lang a:focus-visible {
+  z-index: 1;
+}
+
+/* Floating emblem menu */
+.menu:not([hidden]) {
+  animation: open 0.12s steps(3, jump-none);
+}
+
+@keyframes open {
+  from {
+    transform: translateY(-8px);
+  }
+}
+
+.menu > a,
+.menu nav a,
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  font: 400 16px/24px var(--font-role-label);
+  text-align: start;
+}
+
+.menu > a:hover,
+.menu nav a:hover,
+.top:hover {
+  background: rgb(var(--c-frame));
+  color: rgb(var(--c-spark));
+}
+
+.top {
+  margin-bottom: 8px;
+  border-top: 2px solid rgb(var(--c-panel));
+  color: rgb(var(--c-accent-soft));
+}
+
+.menu .lang {
+  margin: 4px 8px 8px 4px;
+}
+
+[lang='ar'] .links a,
+[lang='ar'] .menu > a,
+[lang='ar'] .menu nav a,
+[lang='ar'] .top {
+  font: 700 18px/32px var(--font-role-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu:not([hidden]) {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .links {
+    gap: 0;
+  }
+
+  .links a {
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .wordmark {
+    display: none;
+  }
+
+  .hud {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  /* Four links do not fit beside the emblem. This one only scrolls to the footer, and stays in the floating menu. */
+  .links a[href='#follow'] {
+    display: none;
+  }
+
+  .lang a {
+    min-width: 44px;
+    padding-inline: 4px;
+  }
+}
+
+@media (max-width: 374px) {
+  .hud {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+
+  .links a {
+    padding-inline: 4px;
+  }
+}

@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useEffectEvent, useState } from 'react';
 import { PRESENCE_HEARTBEAT, PRESENCE_PATH, type PresenceMessage, type PresencePing, type PresenceSnapshot } from '@/lib/presence-protocol';
-import type { BuildStatus } from '@/lib/build-status';
 import type { TelemetryResponse } from '@/lib/contracts';
 
 export type LinkState = 'connecting' | 'live' | 'offline';
@@ -12,7 +11,6 @@ interface LiveTelemetryValue {
   presence: PresenceSnapshot | null;
   pings: PresencePing[];
   telemetry: TelemetryResponse | null;
-  build: BuildStatus | null;
 }
 
 const LiveTelemetryContext = createContext<LiveTelemetryValue | null>(null);
@@ -25,7 +23,6 @@ export function LiveTelemetryProvider({ children }: { children: React.ReactNode 
   const [presence, setPresence] = useState<PresenceSnapshot | null>(null);
   const [pings, setPings] = useState<PresencePing[]>([]);
   const [telemetry, setTelemetry] = useState<TelemetryResponse | null>(null);
-  const [build, setBuild] = useState<BuildStatus | null>(null);
 
   usePresenceSocket({
     onState: setLink,
@@ -35,10 +32,9 @@ export function LiveTelemetryProvider({ children }: { children: React.ReactNode 
     },
   });
   usePolling<TelemetryResponse>('/api/telemetry', 60_000, setTelemetry);
-  usePolling<BuildStatus>('/api/github', 120_000, setBuild);
 
   return (
-    <LiveTelemetryContext.Provider value={{ link, presence, pings, telemetry, build }}>
+    <LiveTelemetryContext.Provider value={{ link, presence, pings, telemetry }}>
       {children}
     </LiveTelemetryContext.Provider>
   );

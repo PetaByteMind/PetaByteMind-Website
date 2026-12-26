@@ -29,7 +29,7 @@ interface LandingCopy {
   skip: string;
   nav: NavCopy;
   hero: { stage: string; title: string; lead: string; ask: string; explore: string };
-  host: { name: string; role: string; portraitAlt: string; stats: readonly Stat[] };
+  host: { name: string; role: string; portraitAlt: string; dossier: string; stats: readonly Stat[] };
   hub: {
     title: string;
     lead: string;
@@ -44,6 +44,7 @@ export interface NavCopy {
   content: string;
   ask: string;
   follow: string;
+  about: string;
   /** Accessible name of the floating emblem button. */
   menu: string;
   home: string;
@@ -70,7 +71,7 @@ const CODE = 'https://github.com/M11F20';
 export const LANDING: Record<Language, LandingCopy> = {
   en: {
     skip: 'Skip to content',
-    nav: { label: 'Main', content: 'Hub', ask: 'Ask', follow: 'Follow', menu: 'PetaByteMind menu', home: 'Home',
+    nav: { label: 'Main', content: 'Hub', ask: 'Ask', follow: 'Follow', about: 'About', menu: 'PetaByteMind menu', home: 'Home',
       top: 'Back to top' },
     hero: {
       stage: 'Stage 01 // PetaByteMind',
@@ -83,6 +84,7 @@ export const LANDING: Record<Language, LandingCopy> = {
       name: 'Mohammed Falah',
       role: 'Chief Engineer',
       portraitAlt: 'Pixel-art portrait of Mohammed Falah in a blue engineering vest, smiling and holding an orange phone',
+      dossier: 'Open Engineer Dossier',
       stats: [
         { label: 'Level', value: '99', tone: 'spark', fill: 99 },
         { label: 'HP', value: '100/100', tone: 'hp', fill: 100 },
@@ -134,7 +136,7 @@ export const LANDING: Record<Language, LandingCopy> = {
   },
   ar: {
     skip: 'انتقل إلى المحتوى',
-    nav: { label: 'الرئيسية', content: 'المحتوى', ask: 'اسأل', follow: 'تابعنا', menu: 'قائمة PetaByteMind', home: 'الرئيسية',
+    nav: { label: 'الرئيسية', content: 'المحتوى', ask: 'اسأل', follow: 'تابعنا', about: 'من أنا', menu: 'قائمة PetaByteMind', home: 'الرئيسية',
       top: 'العودة إلى الأعلى' },
     hero: {
       stage: 'المرحلة 01 // بيتابايت مايند',
@@ -147,6 +149,7 @@ export const LANDING: Record<Language, LandingCopy> = {
       name: 'محمد فلاح',
       role: 'كبير المهندسين',
       portraitAlt: 'صورة بكسل لمحمد فلاح يرتدي سترة هندسية زرقاء ويبتسم وفي يده هاتف برتقالي',
+      dossier: 'ملف المهندس التفاعلي',
       stats: [
         { label: 'المستوى', value: '99', tone: 'spark', fill: 99 },
         { label: 'الطاقة', value: '100/100', tone: 'hp', fill: 100 },

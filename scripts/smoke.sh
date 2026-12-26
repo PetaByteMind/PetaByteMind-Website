@@ -22,10 +22,18 @@ expect() { # expect <name> <expected-status> <curl args...>
   [[ "$got" == "$want" ]] && echo "✔ $name ($got)" || fail "$name: expected $want, got $got"
 }
 
+expect_redirect() { # expect_redirect <old path> <new path>, permanent
+  local got; got="$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE$1")"
+  [[ "$got" == "308 $BASE$2" ]] && echo "✔ $1 → $2 (308)" || fail "$1: expected 308 to $2, got $got"
+}
+
 expect "GET /en" 200 "$BASE/en"
 expect "GET /ar" 200 "$BASE/ar"
-expect "GET /en/ide" 200 "$BASE/en/ide"
-expect "GET /ar/ide" 200 "$BASE/ar/ide"
+expect "GET /en/about" 200 "$BASE/en/about"
+expect "GET /ar/about" 200 "$BASE/ar/about"
+expect_redirect "/ide" "/en/about"
+expect_redirect "/en/ide" "/en/about"
+expect_redirect "/ar/ide" "/ar/about"
 expect "GET /favicon.ico" 200 "$BASE/favicon.ico"
 expect "GET portrait" 200 "$BASE/brand/portrait.png"
 expect "GET / → redirect" 307 "$BASE/"

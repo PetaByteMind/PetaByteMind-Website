@@ -1,70 +1,45 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Globe, Terminal, ShieldCheck, Server, ExternalLink, Activity } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Activity, ArrowRight, ExternalLink, Send, ShieldCheck, Users } from 'lucide-react';
 import { useDirection } from '@/context/DirectionContext';
 import { useLiveTelemetry } from '@/context/LiveTelemetryContext';
 import { ReticleCorner } from '@/components/hud/ReticleCorner';
 import { IntakeForm } from '@/components/network/IntakeForm';
 import type { PublicMember } from '@/lib/contracts';
-import { Badge } from '@/components/ui/Badge';
+import { buttonClass } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
-import { PixelSprite } from '@/components/ui/PixelSprite';
+import { WorkspaceHeader } from './WorkspaceHeader';
 
 export function NetworkWorkspace() {
-  const { t } = useDirection();
-  const { presence, link } = useLiveTelemetry();
-  const online = link === 'live' && presence ? presence.total.toLocaleString('en-US') : '—';
+  const { copy } = useDirection();
+  const t = copy.network;
 
   return (
-    <div className="w-full h-full flex flex-col space-y-4 p-3 md:p-4 overflow-y-auto">
-      <Panel className="w-full p-4 select-none">
-        <ReticleCorner position="top-left" label="NET.01 // CORRIDOR" />
-        <ReticleCorner position="top-right" label={`STATUS: ${link.toUpperCase()}`} />
+    <div className="w-full h-full space-y-4 p-3 md:p-4 overflow-y-auto">
+      <WorkspaceHeader code={copy.nav.network.code} title={t.title} lead={t.lead} sprite="hex-coin" />
 
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <Badge className="mb-3">
-              <Globe className="w-3.5 h-3.5" />
-              <span>TRANS-REGIONAL ENGINEERING BACKPLANE</span>
-            </Badge>
-            <h2 className="type-title text-ink">{t('network.title')}</h2>
-            <p className="mt-1 text-sm font-sans text-muted max-w-2xl leading-relaxed">{t('network.subtitle')}</p>
-          </div>
-
-          <div className="flex items-center gap-3 font-mono text-[11px] text-muted">
-            <div className="px-3 py-1.5 bg-panel border border-edge flex items-center gap-2" data-testid="presence-count">
-              <span className={`w-2 h-2 ${link === 'live' ? 'bg-success animate-pulse' : 'bg-muted'}`} />
-              <span>
-                {t('telemetry.live')}: <span className="text-ink font-bold">{online}</span> {t('telemetry.online')}
-              </span>
-            </div>
-          </div>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 lg:col-span-5 lg:col-start-8">
+          <OrangePhone />
         </div>
-      </Panel>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <Panel className="lg:col-span-5 p-4 flex flex-col justify-between">
-          <ReticleCorner position="top-left" label="INTAKE // PROTOCOL" />
-          <div>
-            <div className="flex items-center justify-between border-b border-edge pb-2.5 mb-4">
-              <div className="flex items-center gap-2">
-                <Terminal className="w-3.5 h-3.5 text-accent" />
-                <span className="type-label text-ink">{t('network.intake_title')}</span>
-              </div>
-              <span className="font-mono text-[10px] text-muted">D1 // TURNSTILE</span>
-            </div>
-            <IntakeForm />
-          </div>
-          <div className="mt-4 pt-3 border-t border-edge flex items-center justify-between text-[11px] font-mono text-muted">
-            <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-accent" />
-              <span>INVITE INTAKE: GATED & RATE-LIMITED (3/MIN)</span>
-            </span>
-          </div>
+        <Panel className="min-w-0 p-4 lg:col-span-7 lg:col-start-1 lg:row-span-2 lg:row-start-1">
+          <ReticleCorner position="top-left" />
+          <h2 className="type-label mb-4 flex items-center gap-2 border-b border-edge pb-3 text-ink">
+            <Send className="w-4 h-4 text-accent rtl:-scale-x-100" />
+            {t.formTitle}
+          </h2>
+          <IntakeForm />
+          <p className="mt-4 flex items-start gap-2 border-t border-edge pt-3 text-sm text-muted">
+            <ShieldCheck className="mt-0.5 w-4 h-4 text-accent" />
+            {t.privacy}
+          </p>
         </Panel>
 
-        <div className="lg:col-span-7 flex flex-col gap-4">
+        <div className="min-w-0 space-y-4 lg:col-span-5 lg:col-start-8">
           <PresencePanel />
           <SpotlightsPanel />
         </div>
@@ -73,45 +48,70 @@ export function NetworkWorkspace() {
   );
 }
 
+/** Video questions belong on the homepage. Shown above the form on phones so nobody fills in the wrong one. */
+function OrangePhone() {
+  const { copy, language } = useDirection();
+  const t = copy.network.phone;
+
+  return (
+    <Panel className="flex items-start gap-4 bg-panel p-4" data-testid="orange-phone">
+      <ReticleCorner position="top-left" />
+      <Image src="/brand/sprites/orange-phone.svg" width={72} height={72} alt="" className="shrink-0 [image-rendering:pixelated]" />
+      <div className="min-w-0">
+        <h2 className="type-label text-spark">{t.title}</h2>
+        <p className="mt-1 text-sm leading-relaxed text-ink">{t.body}</p>
+        <Link href={`/${language}#ask`} className={buttonClass('secondary', 'mt-3')}>
+          {t.link}
+          <ArrowRight className="w-4 h-4 text-action rtl:rotate-180" />
+        </Link>
+      </div>
+    </Panel>
+  );
+}
+
 function PresencePanel() {
-  const { t } = useDirection();
+  const { copy } = useDirection();
   const { presence, pings, link } = useLiveTelemetry();
+  const t = copy.network.presence;
 
   return (
     <Panel className="p-4" data-testid="presence-panel">
-      <ReticleCorner position="top-left" label="PRESENCE // DO" />
-      <div className="flex items-center justify-between border-b border-edge pb-2.5 mb-3">
-        <div className="flex items-center gap-2">
-          <Activity className="w-3.5 h-3.5 text-accent" />
-          <span className="type-label text-ink">{t('network.presence')}</span>
-        </div>
-        <span className="font-mono text-[11px] text-muted">DURABLE OBJECT // WEBSOCKET</span>
+      <ReticleCorner position="top-left" />
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-edge pb-3">
+        <h2 className="type-label flex items-center gap-2 text-ink">
+          <Activity className="w-4 h-4 text-accent" />
+          {t.title}
+        </h2>
+        <span className="flex items-center gap-2 font-mono text-sm font-bold text-ink" data-testid="presence-count">
+          <span className={`size-2 ${link === 'live' ? 'bg-success' : 'bg-muted'}`} />
+          {link === 'live' && presence ? presence.total.toLocaleString('en-US') : '—'}
+        </span>
       </div>
 
       {link !== 'live' || !presence ? (
-        <p className="font-mono text-xs text-muted">{link === 'connecting' ? 'LINKING TO EDGE ROOM…' : 'EDGE ROOM OFFLINE — retrying on focus.'}</p>
+        <p className="text-sm text-muted">{link === 'offline' ? t.offline : t.connecting}</p>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-[11px]">
+        <div className="grid grid-cols-2 gap-3 text-sm">
           <div>
-            <div className="text-muted uppercase tracking-wider mb-1.5">BY COUNTRY</div>
-            <ul className="space-y-1">
+            <h3 className="mb-1.5 text-xs text-muted">{t.countries}</h3>
+            <ul className="space-y-1 font-mono text-xs">
               {presence.byCountry.slice(0, 6).map((c) => (
-                <li key={c.country} className="flex items-center justify-between bg-panel border border-edge px-2 py-1">
+                <li key={c.country} className="flex items-center justify-between border border-edge bg-panel px-2 py-1">
                   <span className="text-ink">{c.country}</span>
                   <span className="text-accent-soft tabular-nums font-semibold">{c.count}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-2 text-muted">
-              POPS: <span className="text-ink">{presence.colos.join(' · ') || '—'}</span>
-            </div>
+            <p className="mt-2 text-xs text-muted">
+              {t.locations}: <bdi className="font-mono text-ink">{presence.colos.join(' · ') || '—'}</bdi>
+            </p>
           </div>
           <div>
-            <div className="text-muted uppercase tracking-wider mb-1.5">RECENT LINKS</div>
-            <ul className="space-y-1">
-              {pings.length === 0 && <li className="text-muted">Awaiting next session…</li>}
+            <h3 className="mb-1.5 text-xs text-muted">{t.recent}</h3>
+            <ul className="space-y-1 text-xs">
+              {pings.length === 0 && <li className="text-muted">{t.waiting}</li>}
               {pings.map((p) => (
-                <li key={`${p.at}-${p.colo}`} className="flex items-center justify-between px-2 py-1 border border-edge">
+                <li key={`${p.at}-${p.colo}`} className="flex items-center justify-between border border-edge px-2 py-1 font-mono">
                   <span>
                     <span className="text-accent-soft">{p.country}</span> → <span className="text-ink">{p.colo}</span>
                   </span>
@@ -126,9 +126,11 @@ function PresencePanel() {
   );
 }
 
+/** Approved collaborators from D1. Hidden until there is at least one. */
 function SpotlightsPanel() {
-  const { t } = useDirection();
-  const [members, setMembers] = useState<PublicMember[] | null>(null);
+  const { copy } = useDirection();
+  const [members, setMembers] = useState<PublicMember[]>([]);
+  const t = copy.network.spotlights;
 
   useEffect(() => {
     fetch('/api/members')
@@ -137,58 +139,37 @@ function SpotlightsPanel() {
       .catch(() => setMembers([]));
   }, []);
 
+  if (members.length === 0) return null;
+
   return (
-    <Panel className="p-4 flex-1 flex flex-col justify-between">
-      <ReticleCorner position="top-left" label="SPOTLIGHTS // VERIFIED" />
-      <div>
-        <div className="flex items-center justify-between border-b border-edge pb-2.5 mb-4">
-          <div className="flex items-center gap-2">
-            <PixelSprite name="hex-coin" size={16} />
-            <span className="type-label text-ink">{t('network.spotlights')}</span>
+    <Panel className="p-4" data-testid="spotlights">
+      <ReticleCorner position="top-left" />
+      <h2 className="type-label mb-4 flex items-center gap-2 border-b border-edge pb-3 text-ink">
+        <Users className="w-4 h-4 text-accent" />
+        {t.title}
+      </h2>
+      <div className="space-y-3">
+        {members.map((m) => (
+          <div key={m.handle} className="border-2 border-edge bg-panel p-3 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-ink">{m.displayName}</span>
+              <span className="font-mono text-xs text-accent-soft">@{m.handle}</span>
+            </div>
+            <p className="text-muted">
+              {m.discipline}, {m.location}
+            </p>
+            <div className="mt-2 flex items-center justify-between gap-2 border-t border-edge pt-2">
+              <span className="truncate">
+                {t.project}: {m.project}
+              </span>
+              {m.projectUrl && (
+                <a href={m.projectUrl} target="_blank" rel="noreferrer" className="flex min-h-11 shrink-0 items-center gap-1 text-accent-soft hover:underline">
+                  {t.repo} <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </div>
           </div>
-          <span className="font-mono text-[11px] text-muted">D1 // KV-CACHED</span>
-        </div>
-
-        {members === null ? (
-          <p className="font-mono text-xs text-muted animate-pulse">QUERYING MEMBER LEDGER…</p>
-        ) : members.length === 0 ? (
-          <p className="font-sans text-sm text-muted leading-relaxed" data-testid="spotlights-empty">
-            {t('network.no_members')}
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {members.map((m) => (
-              <div key={m.handle} className="p-3 bg-panel border border-edge hover:border-accent transition-all duration-150 font-mono">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] mb-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-accent-soft font-bold">@{m.handle}</span>
-                    <span className="text-muted">|</span>
-                    <span className="text-ink font-semibold">{m.displayName}</span>
-                  </div>
-                  <span className="px-1.5 py-0.5 bg-ground border border-edge text-[10px] text-muted">{m.location}</span>
-                </div>
-                <div className="text-sm text-ink font-sans mb-1 font-medium">{m.discipline}</div>
-                <div className="flex items-center justify-between text-[11px] text-muted pt-2 border-t border-edge">
-                  <span className="truncate">
-                    PROJECT: <span className="text-ink">{m.project}</span>
-                  </span>
-                  {m.projectUrl && (
-                    <a href={m.projectUrl} target="_blank" rel="noreferrer" className="text-accent-soft ms-2 shrink-0 flex items-center gap-1 hover:underline">
-                      REPO <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="mt-4 pt-3 border-t border-edge flex items-center justify-between text-[11px] font-mono text-muted">
-        <span className="flex items-center gap-1.5">
-          <Server className="w-3 h-3 text-accent" />
-          <span>REGIONAL BRIDGE: TORONTO ↔ BAGHDAD ↔ BOSTON</span>
-        </span>
+        ))}
       </div>
     </Panel>
   );

@@ -9,20 +9,24 @@ export interface EdgeRequestInfo {
   tlsVersion: string | null;
 }
 
-export const DISCIPLINES = ['distributed_systems', 'kernel_baremetal', 'agentic_workflows', 'silicon_accelerators', 'wireless_5g'] as const;
-export const CORRIDORS = ['MENA_TO_NA', 'NA_TO_GLOBAL'] as const;
+/** What a request is about. Stored in the `discipline` column, which older rows fill with an engineering field. */
+export const INQUIRY_TYPES = ['collaboration', 'project', 'consulting', 'sponsorship', 'cv_request'] as const;
+export type InquiryType = (typeof INQUIRY_TYPES)[number];
+/** Where the sender is: the Middle East and North Africa, or anywhere else. Stored in the `corridor` column. */
+export const REGIONS = ['MENA_TO_NA', 'NA_TO_GLOBAL'] as const;
+export type Region = (typeof REGIONS)[number];
 export const VITAL_METRICS = ['LCP', 'INP', 'CLS', 'TTFB', 'FCP'] as const;
 
 export const intakeSchema = z.object({
-  // GitHub handle rules: alnum + single hyphens, max 39 chars.
+  // A GitHub, LinkedIn or X username: letters, digits, dots, underscores and hyphens.
   handle: z
     .string()
     .trim()
     .transform((s) => s.replace(/^@/, '').toLowerCase())
-    .pipe(z.string().regex(/^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/, 'Invalid GitHub handle')),
+    .pipe(z.string().regex(/^[a-z0-9_][a-z0-9._-]{0,38}$/, 'Invalid username')),
   email: z.string().trim().toLowerCase().email().max(254),
-  discipline: z.enum(DISCIPLINES),
-  corridor: z.enum(CORRIDORS),
+  discipline: z.enum(INQUIRY_TYPES),
+  corridor: z.enum(REGIONS),
   turnstileToken: z.string().min(1).max(2048),
   website: z.string().max(256).optional(), // honeypot: any value → silent fake success in the route
 });
