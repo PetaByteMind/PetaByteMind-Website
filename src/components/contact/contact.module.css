@@ -10,19 +10,60 @@
   gap: 8px;
   min-width: 44px;
   min-height: 44px;
-  padding-inline: 12px;
-  background: rgb(var(--c-accent-soft));
+  padding-inline: 10px;
+  background: var(--bg);
+  border: 4px solid;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 4px rgb(var(--c-frame)), var(--drop-button);
   color: rgb(var(--c-frame));
   font: 400 16px/24px var(--font-role-label);
   text-transform: uppercase;
 }
 
+/* The same depth as the arcade buttons in landing.module.css: bevel, dark ring, hard shadow, and 2px down when pressed */
+.copy,
+.bar {
+  --bg: rgb(var(--c-accent));
+  --hi: rgb(var(--c-accent-soft));
+  --lo: rgb(var(--c-accent-low));
+}
+
 .copy:hover {
-  background: rgb(var(--c-spark));
+  --bg: var(--hi);
 }
 
 .copy:active {
-  transform: translate(1px, 1px);
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 4px rgb(var(--c-frame)), 2px 2px 0 4px rgb(var(--c-shade));
+}
+
+/* Text and a copy button in one frame. The frame casts the shadow for both, and the button sinks into it. */
+.bar {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  /* As wide as the ring and the shadow, so no parent can cut them off */
+  margin: 4px 8px 8px 4px;
+  background: rgb(var(--c-well));
+  border: 4px solid;
+  border-color: var(--hi) var(--lo) var(--lo) var(--hi);
+  box-shadow: 0 0 0 4px rgb(var(--c-frame)), var(--drop-button);
+}
+
+/* Over the frame's own edge, so there is one bevel and not two */
+.bar .copy {
+  margin: -4px;
+  margin-inline-start: 0;
+  box-shadow: none;
+}
+
+.bar .copy:active {
+  border-color: var(--lo) var(--hi) var(--hi) var(--lo);
+  transform: none;
+}
+
+.bar .copy:active > * {
+  transform: translate(2px, 2px);
 }
 
 .toastArea {
@@ -58,10 +99,20 @@
   text-align: right;
 }
 
-/* Card */
+/* Card. The container reaches past the card's shadow, and its margin takes that room back. */
 .mail {
-  position: relative;
   container-type: inline-size;
+  margin: 0 -8px -8px 0;
+  padding: 0 8px 8px 0;
+}
+
+.panel {
+  position: relative;
+}
+
+/* The copy button sits on the card, so it goes down with it */
+.mailLink:active + .copyCell {
+  transform: translate(1px, 1px);
 }
 
 .mailLink {
@@ -108,7 +159,7 @@
   .mailLink .label {
     align-self: center;
     /* The copy button is in this corner */
-    padding-inline-end: 52px;
+    padding-inline-end: 60px;
   }
 
   .mailLink .address,
@@ -140,15 +191,6 @@
   max-width: 520px;
 }
 
-.chip {
-  position: relative;
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  background: rgb(var(--c-well));
-  border: 2px solid rgb(var(--c-accent-soft));
-}
-
 .chipLink {
   display: grid;
   grid-template-columns: 24px auto auto;
@@ -173,7 +215,7 @@
 @container (max-width: 470px) {
   .chipLink {
     grid-template-columns: 24px 1fr;
-    padding: 6px 10px;
+    padding: 6px 8px;
   }
 
   .chipLink .address {
@@ -181,19 +223,23 @@
     letter-spacing: -1px;
   }
 
-  .chip .copyText {
+  .chipBox .copyText {
     display: none;
   }
 }
 
 /* The dossier's panel on a small phone: the copy button moves under the address */
 @container (max-width: 270px) {
-  .chip {
+  .chipBox .bar {
     flex-direction: column;
-    width: 100%;
+    width: auto;
   }
 
-  .chip .copyText {
+  .chipBox .bar .copy {
+    margin: 0 -4px -4px;
+  }
+
+  .chipBox .copyText {
     display: inline;
   }
 }
